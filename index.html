@@ -732,6 +732,147 @@
   .car-dots button { background: #c9d4ea; }
   .car-dots button.on::after { background: #2563eb; }
   @media (max-width: 980px) { .car { grid-template-columns: minmax(0, 720px); gap: 28px; } .car .frame { order: 0; width: 100%; justify-self: stretch; } }
+
+  /* ===== compact layer (10-Dec): smaller gaps, each section fits one laptop screen ===== */
+  section { padding: 52px 0; }
+  h2.sec { font-size: clamp(30px, 2.7vw, 40px); max-width: 1000px; }
+  .intro { font-size: 17px; margin-top: 10px; }
+  .center .intro { max-width: 860px; }
+  .g3, .g2, .steps, .mega, .stats { margin-top: 28px; }
+  .faq-grid { margin-top: 28px; }
+  /* hero */
+  .hero { padding: 32px 0 36px; }
+  .fld input { min-height: 40px; }
+  .hero h1 { font-size: clamp(34px, 3.4vw, 46px); margin-bottom: 14px; }
+  .hero p.sub { font-size: 17.5px; }
+  .hero ul { gap: 7px; margin: 18px 0 22px; }
+  .hero ul li { font-size: 16px; }
+  .formcard { padding: 20px 24px 16px; }
+  .formcard h3 { font-size: 21px; }
+  .formcard .small { font-size: 14px; }
+  .fields { gap: 10px; margin-top: 12px; }
+  .formcard .q { margin: 12px 0 6px; }
+  .pick { gap: 6px; }
+  .pick span { min-height: 32px; font-size: 14px; padding: 0 12px; }
+  .formcard .submit { margin-top: 14px; min-height: 46px; }
+  .formcard .or { margin-top: 8px; }
+  .formcard .or a { min-height: 40px; }
+  .formcard .fine { margin-top: 8px; }
+  /* logo strips */
+  .builtin { padding: 30px 0 36px; }
+  .clients { padding-bottom: 44px; }
+  .clients .wrap + .mq { margin-top: 24px; }
+  .clients .mq { margin-top: 12px; }
+  /* walkthrough: video sized by screen height */
+  .watch { padding: 52px 0; }
+  .wstage { margin-top: 24px; width: min(1080px, 100% - 48px, (100svh - 460px) * 1.778 + 20px); }
+  .watch .cta-row { margin-top: 20px; }
+  /* patient file + bento */
+  .two { gap: 56px; }
+  .prose p { margin-top: 12px; font-size: 16.5px; }
+  .illus { padding: 26px 30px; }
+  .illus .cap { margin-top: 10px; }
+  .g3 .card { padding: 22px 24px; }
+  .g3 .card .ichip { width: 42px; height: 42px; border-radius: 13px; }
+  .g3 .card .ichip .ico { width: 21px; height: 21px; }
+  .g3 .card h4 { font-size: 18px; margin: 12px 0 6px; }
+  .g3 .card p, .card p { font-size: 15px; }
+  .bento .card.media { min-height: 212px; }
+  .bento .card .cimg img { height: 186px; }
+  /* modules */
+  .mega .bar { padding: 13px 24px; }
+  .mcol { padding: 16px 22px; }
+  .mcol h5 { margin-bottom: 10px; }
+  .mcol ul { gap: 5px; }
+  .mcol li { font-size: 15px; }
+  .mcol li svg { width: 25px; height: 25px; padding: 5px; }
+  .mega .mfoot { padding: 11px 24px; }
+  /* steps, compliance cards, price, faq, final */
+  .stp { padding: 20px 20px 22px; }
+  .stp .head { margin-bottom: 12px; }
+  .ccard { padding: 20px 24px; }
+  .ccard h4 { margin-bottom: 12px; }
+  .ccard h4 svg { width: 40px; height: 40px; padding: 9px; }
+  .ccard ul { gap: 7px; }
+  .ccard li { font-size: 15px; }
+  .price { padding: 36px 44px; }
+  .qa { padding: 12px 18px; margin-bottom: 8px; }
+  .qa h4 { font-size: 16.5px; }
+  .qa h4 svg { width: 26px; height: 26px; padding: 5px; }
+  .qa p { margin-top: 8px; font-size: 15px; }
+  .ask { padding: 24px; }
+  .final { padding: 8px 0 52px; }
+  .final .wrap { padding: 44px 52px; }
+  footer { padding-top: 44px; }
+
+  @media (min-width: 1081px) {
+    .illus .pfile { zoom: .86; }
+    /* showcase: copy + points on the left, the real screen beside it (middle one flipped) */
+    .wrap.showcase { width: min(1360px, 100% - 48px); display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". visual" "head visual" "points visual" ". visual"; column-gap: 52px; }
+    .bg-peach > .wrap.showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); grid-template-areas: "visual ." "visual head" "visual points" "visual ."; }
+    .showcase .head { grid-area: head; max-width: none; margin: 0; text-align: left; }
+    .showcase .head .intro { margin-left: 0; font-size: 16.5px; }
+    .showcase h2.sec { font-size: clamp(28px, 2.3vw, 34px); }
+    .showcase .visual { grid-area: visual; align-self: center; width: auto; margin: 0; }
+    .showcase .visual .frame { width: min(100%, (100svh - 220px) * var(--ar, 1.8)); margin-inline: auto; }
+    .bg-mint .visual { --ar: 1.792; } .bg-peach .visual { --ar: 2.327; } .bg-lilac .visual { --ar: 2.041; }
+    .showcase .points { grid-area: points; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+    .showcase .pt { padding: 12px 16px; gap: 14px; }
+    .showcase .pt h4 { font-size: 16px; margin-bottom: 2px; }
+    .showcase .pt p { font-size: 14.5px; }
+    /* faq: heading and the "still have questions" card on the left, questions on the right */
+    #faq .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); grid-template-rows: auto auto 1fr; column-gap: 56px; align-items: start; }
+    #faq .wrap > .eyebrow { grid-column: 1; grid-row: 1; justify-self: start; }
+    #faq .wrap > h2.sec { grid-column: 1; grid-row: 2; }
+    #faq .faq-grid { display: contents; }
+    #faq .faq-grid > :first-child { grid-column: 2; grid-row: 1 / span 3; }
+    #faq .ask { grid-column: 1; grid-row: 3; margin-top: 24px; }
+    .qa { padding: 11px 18px; margin-bottom: 6px; }
+    /* showcase left column a little wider so its text wraps less */
+    .wrap.showcase { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+    .bg-peach > .wrap.showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
+    .showcase .head .intro { font-size: 16px; }
+    .showcase .points { gap: 8px; margin-top: 16px; }
+    .showcase .pt { padding: 10px 16px; }
+    .showcase .pt p { font-size: 14px; }
+    /* bento: icon beside the title */
+    .g3.bento .card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; align-content: start; }
+    .g3.bento .card h4 { margin: 0; }
+    .g3.bento .card > :not(.ichip):not(h4):not(.cimg) { grid-column: 1 / -1; }
+    .g3.bento .card p { margin-top: 8px; font-size: 14.5px; }
+    .g3.bento { gap: 14px; }
+    .g3.bento .card { padding: 18px 22px; }
+    .g3.bento .card .ichip { width: 38px; height: 38px; border-radius: 12px; }
+    .g3.bento .card.media { min-height: 0; padding-right: 47%; }
+    .bento .card .cimg img { height: 160px; }
+    /* modules + compliance: heading on the left, cards on the right */
+    #modules .wrap, #abdm .wrap { width: min(1400px, 100% - 40px); display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 40px; }
+    #modules .wrap > .eyebrow, #abdm .wrap > .eyebrow { grid-column: 1; grid-row: 2; justify-self: start; }
+    #modules .wrap > h2.sec, #abdm .wrap > h2.sec { grid-column: 1; grid-row: 3; font-size: clamp(28px, 2.3vw, 34px); }
+    #modules .wrap > .intro, #abdm .wrap > .intro { grid-column: 1; grid-row: 4; font-size: 16px; }
+    #modules .mega, #abdm .g2 { grid-column: 2; grid-row: 1 / -1; margin-top: 0; align-self: center; }
+    .mcol { padding: 14px 16px; }
+    .mcol h5 { margin-bottom: 8px; }
+    .mcol ul { gap: 3px; }
+    .mcol li { font-size: 14px; gap: 9px; }
+    .mcol li svg { width: 22px; height: 22px; padding: 4px; flex: none; }
+  }
+  /* short laptop screens: walkthrough text beside the video, so both fit */
+  @media (min-width: 1081px) and (max-height: 860px) {
+    .watch { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, min(820px, 100vw - 500px, (100svh - 200px) * 1.778 + 20px)); grid-template-rows: 1fr auto auto 1fr; column-gap: 48px; justify-content: center; }
+    .watch > .wrap { width: auto; margin: 0; }
+    .watch > .wrap.center { grid-column: 1; grid-row: 2; text-align: left; }
+    .watch > .wrap.center .intro { margin-left: 0; }
+    .watch h2.sec { font-size: clamp(28px, 2.3vw, 34px); }
+    .watch > .wstage { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: auto; margin: 0; }
+    .watch > .wrap:last-child { grid-column: 1; grid-row: 3; }
+    .watch .cta-row { flex-direction: column; align-items: flex-start; text-align: left; gap: 14px; font-size: 16px; }
+  }
+  @media (max-width: 760px) {
+    section { padding: 42px 0; }
+    .hero { padding: 32px 0 40px; }
+    .final .wrap { padding: 36px 22px; }
+  }
 </style>
 </head>
 <body>
@@ -900,7 +1041,7 @@
   <div class="wrap center">
     <div class="eyebrow">Watch it work</div>
     <h2 class="sec">One patient, <span class="gt">from the front desk to the receipt</span></h2>
-    <p class="intro">Registration, OPD visit, consultation and payment, the way your staff will do it in Trio HIMS. About a minute, with a sample patient.</p>
+    <p class="intro">Registration, OPD visit, consultation and payment, the way your staff will do it in Trio HIMS. About two minutes, with a sample patient.</p>
   </div>
   <div class="wrap wstage">
     <div class="player" data-tilt><video id="wt-video" src="video/trio-hims-walkthrough.mp4" muted playsinline loop controls preload="metadata" aria-label="Trio HIMS walkthrough in the real app: register, OPD visit, EMR and prescription, bill and payment"></video></div>
