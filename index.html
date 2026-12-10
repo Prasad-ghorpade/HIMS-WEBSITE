@@ -873,6 +873,60 @@
     .hero { padding: 32px 0 40px; }
     .final .wrap { padding: 36px 22px; }
   }
+  /* ===== one section = one screen (desktop): each section fills the screen under the header, content centred ===== */
+  @media (min-width: 1081px) {
+    html { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
+    body > section { min-height: calc(100svh - 72px); scroll-snap-align: start; }
+    body > section:not(.watch) { display: flex; flex-direction: column; justify-content: center; }
+    .final { min-height: calc(100svh - 72px - var(--foot-h, 330px)); }
+    .final { padding: 0 0 28px; }
+  }
+  @media (min-width: 1081px) and (min-height: 861px) { .watch { display: flex; flex-direction: column; justify-content: center; } }
+  @media (min-width: 1081px) and (max-width: 1365px) { #modules .wrap { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); column-gap: 30px; } #modules .mcol { padding: 12px 12px; } #modules .mcol li { font-size: 13.5px; gap: 7px; } }
+  /* built-in screen: heading + a still 4 x 4 grid of the tiles (nothing cut off) */
+  .builtin { padding: 52px 0; background: linear-gradient(180deg, #fff 0%, #f4f7ff 100%); }
+  .bgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 30px; }
+  .bgrid .tile { min-width: 0; }
+  @media (max-width: 1080px) { .bgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .bgrid { gap: 8px; margin-top: 22px; } .bgrid .tile { padding: 8px 10px 8px 8px; gap: 8px; } .bgrid .tile .lg { width: 34px; height: 34px; } .bgrid .tile .lg img { max-width: 24px; max-height: 24px; } .bgrid .tile b { font-size: 13px; } .bgrid .tile small { font-size: 11.5px; } }
+  /* screens 760px+ tall: original layouts back (heading on top, bigger cards), sized to fill the screen */
+  @media (min-width: 1081px) and (min-height: 772px) {
+    #modules .wrap, #abdm .wrap { display: block; width: min(1320px, 100% - 48px); }
+    #abdm .wrap { width: min(1180px, 100% - 48px); }
+    #modules .wrap > h2.sec, #abdm .wrap > h2.sec { font-size: clamp(30px, 2.7vw, 40px); }
+    #modules .wrap > .intro, #abdm .wrap > .intro { font-size: 17px; max-width: 1000px; }
+    #modules .mega, #abdm .g2 { margin-top: 24px; }
+    #modules { padding: 36px 0; }
+    #modules .mcol { padding: 12px 22px; }
+    #modules .mcol h5 { margin-bottom: 6px; }
+    #modules .mega .bar { padding: 10px 24px; } #modules .mega .mfoot { padding: 9px 24px; }
+    #modules .mcol li { font-size: 14.5px; gap: 10px; }
+    #modules .mcol li svg { width: 22px; height: 22px; }
+    section:has(> .wrap > .g3.bento) { padding: 36px 0; }
+    .wrap:has(> .g3.bento) { width: min(1320px, 100% - 48px); }
+    .g3.bento .card { display: block; padding: 20px 24px; }
+    .g3.bento .card .ichip { width: 44px; height: 44px; border-radius: 14px; }
+    .g3.bento .card .ichip .ico { width: 22px; height: 22px; }
+    .g3.bento .card h4 { font-size: 19px; margin: 12px 0 6px; }
+    .g3.bento .card p { font-size: 15px; margin-top: 0; }
+    .bento .card .cimg img { height: 200px; }
+    /* built-in screen: bigger tiles so the grid fills the screen */
+    .wrap.bgrid { width: min(1240px, 100% - 48px); gap: 16px; margin-top: 34px; }
+    .bgrid .tile { padding: 18px 20px 18px 18px; gap: 16px; border-radius: 18px; }
+    .bgrid .tile .lg { width: 58px; height: 58px; border-radius: 16px; }
+    .bgrid .tile .lg img { max-width: 38px; max-height: 38px; } .bgrid .tile .lg.wide img { max-width: 48px; }
+    .bgrid .tile .lg.ic svg { width: 28px; height: 28px; }
+    .bgrid .tile b { font-size: 16.5px; } .bgrid .tile small { font-size: 14px; }
+    /* sparse screens: cards grow with the screen height so the screen is filled, not floating */
+    .steps { margin-top: 36px; }
+    .stp { min-height: calc((100svh - 72px) * .46); padding: 28px 26px 30px; }
+    .stp h4 { font-size: 20px; } .stp p { font-size: 16px; }
+    .bg-lilac .g3 { margin-top: 36px; }
+    .bg-lilac .g3 > * { min-height: calc((100svh - 72px) * .44); }
+    .price { padding: calc((100svh - 72px) * .085) 60px; }
+    .hosp { padding: 16px 26px; } .hosp img { height: 60px; }
+    .clients .wrap + .mq { margin-top: 44px; } .clients .mq { margin-top: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -993,48 +1047,6 @@
   </div>
 </section>
 
-<!-- ================= BUILT IN ================= -->
-<section class="builtin">
-  <div class="wrap center"><div class="lbl">Built into every Trio HIMS hospital</div></div>
-  <div class="mq"><div class="mq-track">
-      <div class="tile" style="--fg:#f97316"><span class="lg"><img src="img/logos/abdm.png" alt="ABDM"></span><div><b>ABDM integrated</b><small>M1 · M2 · M3</small></div></div>
-      <div class="tile" style="--fg:#2563eb"><span class="lg wide"><img src="img/logos/abha-card.svg" alt="ABHA card"></span><div><b>ABHA</b><small>create · verify · link</small></div></div>
-      <div class="tile" style="--fg:#107c41"><span class="lg"><img src="img/logos/excel.svg" alt="Excel"></span><div><b>Excel export</b><small>on every report</small></div></div>
-      <div class="tile" style="--fg:#dc2626"><span class="lg"><img src="img/logos/pdf.svg" alt="PDF"></span><div><b>PDF prints</b><small>bills, Rx, lab reports</small></div></div>
-      <div class="tile" style="--fg:#1a73e8"><span class="lg"><img src="img/logos/chrome.svg" alt="Chrome"></span><div><b>Runs in the browser</b><small>nothing to install</small></div></div>
-      <div class="tile" style="--fg:#16a34a"><span class="lg"><img src="img/logos/android.svg" alt="Android"></span><div><b>Android phones</b><small>install like an app</small></div></div>
-      <div class="tile" style="--fg:#475569"><span class="lg"><img src="img/logos/apple.svg" alt="Apple"></span><div><b>iPhone &amp; iPad</b><small>add to home screen</small></div></div>
-      <!-- copy for a seamless loop -->
-      <div class="tile" aria-hidden="true" style="--fg:#f97316"><span class="lg"><img src="img/logos/abdm.png" alt="" data-alt="ABDM"></span><div><b>ABDM integrated</b><small>M1 · M2 · M3</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#2563eb"><span class="lg wide"><img src="img/logos/abha-card.svg" alt="" data-alt="ABHA card"></span><div><b>ABHA</b><small>create · verify · link</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#107c41"><span class="lg"><img src="img/logos/excel.svg" alt="" data-alt="Excel"></span><div><b>Excel export</b><small>on every report</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#dc2626"><span class="lg"><img src="img/logos/pdf.svg" alt="" data-alt="PDF"></span><div><b>PDF prints</b><small>bills, Rx, lab reports</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#1a73e8"><span class="lg"><img src="img/logos/chrome.svg" alt="" data-alt="Chrome"></span><div><b>Runs in the browser</b><small>nothing to install</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#16a34a"><span class="lg"><img src="img/logos/android.svg" alt="" data-alt="Android"></span><div><b>Android phones</b><small>install like an app</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#475569"><span class="lg"><img src="img/logos/apple.svg" alt="" data-alt="Apple"></span><div><b>iPhone &amp; iPad</b><small>add to home screen</small></div></div>
-  </div></div>
-  <div class="mq rev"><div class="mq-track">
-      <div class="tile" style="--fg:#7c3aed"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Role-based access</b><small>per report &amp; action</small></div></div>
-      <div class="tile" style="--fg:#0d9488"><span class="lg ic"><svg><use href="#i-history"/></svg></span><div><b>Audit logs</b><small>who changed what</small></div></div>
-      <div class="tile" style="--fg:#db2777"><span class="lg ic"><svg><use href="#i-lang"/></svg></span><div><b>English · <span class="dev">हिंदी</span> · <span class="dev">मराठी</span></b><small>screen languages</small></div></div>
-      <div class="tile" style="--fg:#4f46e5"><span class="lg ic"><svg><use href="#i-network"/></svg></span><div><b>Multi-hospital</b><small>one login, many branches</small></div></div>
-      <div class="tile" style="--fg:#059669"><span class="lg ic"><svg><use href="#i-file"/></svg></span><div><b>ICD-10 codes</b><small>WHO list built in</small></div></div>
-      <div class="tile" style="--fg:#ea580c"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Cashless &amp; TPA</b><small>pre-auth to settlement</small></div></div>
-      <div class="tile" style="--fg:#0284c7"><span class="lg ic"><svg><use href="#i-receipt"/></svg></span><div><b>CGHS claims</b><small>tracked till paid</small></div></div>
-      <div class="tile" style="--fg:#e11d48"><span class="lg ic"><svg><use href="#i-bed"/></svg></span><div><b>Live bed map</b><small>every ward</small></div></div>
-      <div class="tile" style="--fg:#ca8a04"><span class="lg ic"><svg><use href="#i-lock"/></svg></span><div><b>Final bill lock</b><small>after discharge</small></div></div>
-      <!-- copy for a seamless loop -->
-      <div class="tile" aria-hidden="true" style="--fg:#7c3aed"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Role-based access</b><small>per report &amp; action</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#0d9488"><span class="lg ic"><svg><use href="#i-history"/></svg></span><div><b>Audit logs</b><small>who changed what</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#db2777"><span class="lg ic"><svg><use href="#i-lang"/></svg></span><div><b>English · <span class="dev">हिंदी</span> · <span class="dev">मराठी</span></b><small>screen languages</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#4f46e5"><span class="lg ic"><svg><use href="#i-network"/></svg></span><div><b>Multi-hospital</b><small>one login, many branches</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#059669"><span class="lg ic"><svg><use href="#i-file"/></svg></span><div><b>ICD-10 codes</b><small>WHO list built in</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#ea580c"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Cashless &amp; TPA</b><small>pre-auth to settlement</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#0284c7"><span class="lg ic"><svg><use href="#i-receipt"/></svg></span><div><b>CGHS claims</b><small>tracked till paid</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#e11d48"><span class="lg ic"><svg><use href="#i-bed"/></svg></span><div><b>Live bed map</b><small>every ward</small></div></div>
-      <div class="tile" aria-hidden="true" style="--fg:#ca8a04"><span class="lg ic"><svg><use href="#i-lock"/></svg></span><div><b>Final bill lock</b><small>after discharge</small></div></div>
-  </div></div>
-</section>
 
 <!-- ================= WALKTHROUGH ================= -->
 <section class="watch" id="walkthrough">
@@ -1315,6 +1327,32 @@
   </div>
 </section>
 
+<!-- ================= BUILT IN (own screen, before the numbers band) ================= -->
+<section class="builtin">
+  <div class="wrap center">
+    <div class="eyebrow">Built in</div>
+    <h2 class="sec">Built into every <span class="gt">Trio HIMS</span> hospital</h2>
+  </div>
+  <div class="wrap bgrid">
+    <div class="tile" style="--fg:#f97316"><span class="lg"><img src="img/logos/abdm.png" alt="ABDM"></span><div><b>ABDM integrated</b><small>M1 · M2 · M3</small></div></div>
+    <div class="tile" style="--fg:#2563eb"><span class="lg wide"><img src="img/logos/abha-card.svg" alt="ABHA card"></span><div><b>ABHA</b><small>create · verify · link</small></div></div>
+    <div class="tile" style="--fg:#107c41"><span class="lg"><img src="img/logos/excel.svg" alt="Excel"></span><div><b>Excel export</b><small>on every report</small></div></div>
+    <div class="tile" style="--fg:#dc2626"><span class="lg"><img src="img/logos/pdf.svg" alt="PDF"></span><div><b>PDF prints</b><small>bills, Rx, lab reports</small></div></div>
+    <div class="tile" style="--fg:#1a73e8"><span class="lg"><img src="img/logos/chrome.svg" alt="Chrome"></span><div><b>Runs in the browser</b><small>nothing to install</small></div></div>
+    <div class="tile" style="--fg:#16a34a"><span class="lg"><img src="img/logos/android.svg" alt="Android"></span><div><b>Android phones</b><small>install like an app</small></div></div>
+    <div class="tile" style="--fg:#475569"><span class="lg"><img src="img/logos/apple.svg" alt="Apple"></span><div><b>iPhone &amp; iPad</b><small>add to home screen</small></div></div>
+    <div class="tile" style="--fg:#7c3aed"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Role-based access</b><small>per report &amp; action</small></div></div>
+    <div class="tile" style="--fg:#0d9488"><span class="lg ic"><svg><use href="#i-history"/></svg></span><div><b>Audit logs</b><small>who changed what</small></div></div>
+    <div class="tile" style="--fg:#db2777"><span class="lg ic"><svg><use href="#i-lang"/></svg></span><div><b>English · <span class="dev">हिंदी</span> · <span class="dev">मराठी</span></b><small>screen languages</small></div></div>
+    <div class="tile" style="--fg:#4f46e5"><span class="lg ic"><svg><use href="#i-network"/></svg></span><div><b>Multi-hospital</b><small>one login, many branches</small></div></div>
+    <div class="tile" style="--fg:#059669"><span class="lg ic"><svg><use href="#i-file"/></svg></span><div><b>ICD-10 codes</b><small>WHO list built in</small></div></div>
+    <div class="tile" style="--fg:#ea580c"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Cashless &amp; TPA</b><small>pre-auth to settlement</small></div></div>
+    <div class="tile" style="--fg:#0284c7"><span class="lg ic"><svg><use href="#i-receipt"/></svg></span><div><b>CGHS claims</b><small>tracked till paid</small></div></div>
+    <div class="tile" style="--fg:#e11d48"><span class="lg ic"><svg><use href="#i-bed"/></svg></span><div><b>Live bed map</b><small>every ward</small></div></div>
+    <div class="tile" style="--fg:#ca8a04"><span class="lg ic"><svg><use href="#i-lock"/></svg></span><div><b>Final bill lock</b><small>after discharge</small></div></div>
+  </div>
+</section>
+
 <!-- ================= NUMBERS BAND ================= -->
 <section class="band">
   <div class="wrap center">
@@ -1552,6 +1590,12 @@
   root.addEventListener('mouseleave', function () { hover = false; arm(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; arm(); }, { threshold: 0.3 }).observe(root);
   paint(); arm();
+})();
+// last screen: the final call-to-action and the footer share one screen
+(function () {
+  var f = document.querySelector('footer'); if (!f) return;
+  function set() { document.documentElement.style.setProperty('--foot-h', f.offsetHeight + 'px'); }
+  set(); addEventListener('resize', set);
 })();
 </script>
 </body>
