@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="56" viewBox="0 0 196 56">
+  <!-- Dummy client-hospital logo: replace with the real logo once the hospital approves -->
+  <circle cx="28" cy="28" r="24" fill="#e11d48"/>
+  <circle cx="28" cy="28" r="18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M23.5 15h9v8.5H41v9h-8.5V41h-9v-8.5H15v-9h8.5z" fill="#fff"/>
+  <text x="62" y="26" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#4c0519">Hospital Name</text>
+  <text x="62" y="43" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.6" fill="#e11d48">LOGO HERE · CITY</text>
+</svg>

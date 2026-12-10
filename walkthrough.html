@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trio HIMS walkthrough — Register, OPD, EMR, Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Animated walkthrough of the Trio HIMS OPD flow. Made-up sample patient and staff.
+     Styled on the real Trio HIMS screens. URL options:
+       ?once=all        play the four steps once, then the end card (video export)
+       ?once=0..3       play one step once (short clips)
+       ?rec=1           hide the player controls (video export) */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow: hidden; } html, body { background: transparent; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 13px; color: #1e293b; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1280px; height: 720px; transform-origin: 0 0; background: #f5f7fb; overflow: hidden; }
+  #cam { position: relative; width: 1280px; height: 720px; transform-origin: 0 0; transition: transform 1s cubic-bezier(.65,0,.35,1); will-change: transform; }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+  /* browser chrome */
+  .chrome { height: 34px; background: #eef1f6; border-bottom: 1px solid #e2e6ee; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+  .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; } .chrome i:nth-child(2) { background: #fbbf24; } .chrome i:nth-child(3) { background: #34d399; }
+  .chrome .url { margin-left: 14px; width: 420px; height: 22px; border-radius: 6px; background: #fff; border: 1px solid #e2e6ee; font-size: 11.5px; color: #64748b; display: flex; align-items: center; gap: 6px; padding: 0 9px; }
+  .chrome .url svg { width: 11px; height: 11px; color: #16a34a; }
+
+  /* app frame */
+  .app { display: flex; height: 686px; background: #f5f7fb; }
+  .side { width: 196px; background: #fff; border-right: 1px solid #e6e9f0; padding: 12px 10px; flex: none; }
+  .side .brand { display: flex; align-items: center; padding: 2px 6px 14px; border-bottom: 1px solid #eef0f5; margin-bottom: 10px; }
+  .side .brand img { height: 30px; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #334155; font-size: 13px; font-weight: 500; margin-bottom: 2px; transition: background .3s, color .3s; }
+  .nav svg { color: #64748b; }
+  .nav.on { background: #eff4ff; color: #1d4ed8; font-weight: 600; } .nav.on svg { color: #2563eb; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .top { height: 52px; background: #fff; border-bottom: 1px solid #e6e9f0; display: flex; align-items: center; gap: 12px; padding: 0 18px; flex: none; }
+  .top .ttl { font-weight: 600; font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+  .top .sp { flex: 1; }
+  .top .pill { height: 30px; border: 1px solid #e2e6ee; border-radius: 8px; display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: 12px; color: #475569; }
+  .top .av { width: 30px; height: 30px; border-radius: 50%; background: #dbe7fe; color: #2563eb; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .content { position: relative; flex: 1; }
+  .scene { position: absolute; inset: 14px 18px; display: none; }
+  .scene.on { display: block; animation: sceneIn .45s ease both; }
+  @keyframes sceneIn { from { opacity: 0; transform: translateY(8px); } }
+
+  /* building blocks */
+  .ph { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .ph h2 { font-size: 17px; font-weight: 700; color: #0f172a; }
+  .ph .crumb { font-size: 12px; color: #94a3b8; }
+  .ph .step { margin-left: auto; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c2410c; background: #fff3e6; border: 1px solid #fed7aa; padding: 3px 10px; border-radius: 999px; }
+  .card { background: #fff; border: 1px solid #e6e9f0; border-radius: 10px; padding: 14px 16px; }
+  .ct { font-size: 13.5px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .ct svg { color: #2563eb; }
+  .sect { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8; margin: 4px 0 8px; }
+  .g { display: grid; gap: 12px; }
+  .row { display: grid; gap: 10px; margin-bottom: 11px; }
+  .fld { position: relative; }
+  .lbl { display: block; font-size: 11.5px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+  .lbl em { color: #ef4444; font-style: normal; }
+  .inp { height: 34px; border: 1px solid #d9dee8; border-radius: 7px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; color: #0f172a; transition: border-color .2s, box-shadow .2s, background .4s; white-space: nowrap; overflow: hidden; }
+  .inp.tall { height: 52px; align-items: flex-start; padding-top: 8px; white-space: normal; line-height: 1.45; }
+  .inp .pre { color: #64748b; font-weight: 600; border-right: 1px solid #e2e6ee; padding-right: 8px; }
+  .inp .v:empty::before { content: attr(data-ph); color: #a3adbd; }
+  .inp.focus { border-color: #2563eb; box-shadow: 0 0 0 3px #dbe7fe; }
+  .inp.focus .v::after { content: ""; display: inline-block; width: 1.5px; height: 15px; background: #2563eb; margin-left: 1px; vertical-align: -3px; animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .inp.auto { background: #f0fdf4; border-color: #86efac; }
+  .inp svg { color: #94a3b8; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid #d9dee8; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: #334155; background: #fff; transition: all .25s; white-space: nowrap; }
+  .chip.sel { border-color: #2563eb; background: #eff4ff; color: #1d4ed8; font-weight: 600; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .tag.green { background: #dcfce7; color: #15803d; } .tag.amber { background: #fef3c7; color: #b45309; } .tag.blue { background: #dbeafe; color: #1d4ed8; } .tag.grey { background: #f1f5f9; color: #475569; } .tag.violet { background: #ede9fe; color: #6d28d9; }
+  .tag svg { width: 11px; height: 11px; }
+  .btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; font-size: 13px; transition: transform .15s, background .2s; border: 0; white-space: nowrap; }
+  .btn.ghost { background: #fff; color: #1e293b; border: 1px solid #d9dee8; }
+  .btn.green { background: #16a34a; }
+  .btn.busy svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pressed { transform: scale(.95); }
+  .dd { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #e2e6ee; border-radius: 9px; box-shadow: 0 16px 30px -12px rgba(15,23,42,.3); padding: 4px; z-index: 20; display: none; }
+  .dd.show { display: block; animation: ddIn .2s ease both; }
+  @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } }
+  .opt { padding: 8px 10px; border-radius: 6px; font-size: 12.5px; display: flex; align-items: center; gap: 10px; color: #1e293b; }
+  .opt small { color: #64748b; font-size: 11.5px; }
+  .opt.hl { background: #eff4ff; }
+  .av2 { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #fbcfe8, #f9a8d4); color: #9d174d; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; flex: none; }
+  .hide { display: none !important; }
+  .pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.85); } }
+  .slide { animation: slideIn .45s ease both; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } }
+  .flash { animation: flash 1.4s ease; }
+  @keyframes flash { 0%, 100% { background: transparent; } 25% { background: #fef9c3; } }
+  .bump { animation: bump 1s ease; }
+  @keyframes bump { 30% { transform: scale(1.06); box-shadow: 0 0 0 4px #fff, 0 0 0 7px #fbbf24; } }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; font-weight: 700; padding: 7px 8px; background: #f8fafc; border-bottom: 1px solid #e6e9f0; }
+  td { padding: 8px; border-bottom: 1px solid #f0f2f6; vertical-align: middle; }
+  td b { font-weight: 600; color: #0f172a; }
+  td small { display: block; color: #94a3b8; font-size: 11px; }
+  .r { text-align: right; }
+
+  /* stat cards like the real app */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  .stats.five { grid-template-columns: repeat(5, 1fr); }
+  .stat { border-radius: 9px; color: #fff; padding: 9px 12px; display: flex; justify-content: space-between; transition: transform .3s; }
+  .stat span { font-size: 11.5px; font-weight: 500; opacity: .95; } .stat b { display: block; font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .stat svg { opacity: .85; }
+  .s-blue { background: #3b82f6; } .s-amber { background: #f59e0b; } .s-sky { background: #0ea5e9; } .s-green { background: #22c55e; } .s-red { background: #ef4444; }
+  .qa { border: 1px solid #e6e9f0; border-radius: 9px; height: 66px; display: grid; place-items: center; align-content: center; gap: 6px; font-size: 12.5px; color: #334155; font-weight: 500; background: #fff; transition: transform .15s, border-color .2s, background .2s; }
+  .qa svg { color: #2563eb; width: 20px; height: 20px; }
+  .qa.hot { border-color: #93c5fd; background: #eff6ff; }
+
+  /* overlays inside the camera */
+  #cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 90; pointer-events: none; transition: transform .6s cubic-bezier(.45,.05,.25,1); filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  #cursor svg { transition: transform .12s; transform-origin: 3px 3px; width: 22px; height: 22px; display: block; }
+  #cursor.down svg { transform: scale(.8); }
+  .ripple { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid #2563eb; background: rgba(37,99,235,.15); z-index: 89; pointer-events: none; animation: rip .55s ease-out forwards; }
+  @keyframes rip { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+  .bubble { position: absolute; z-index: 80; width: max-content; max-width: 270px; background: #0f1d4a; color: #fff; font-size: 12.5px; font-weight: 500; line-height: 1.45; padding: 9px 12px; border-radius: 9px; box-shadow: 0 16px 30px -12px rgba(15,29,74,.6); animation: pop .35s cubic-bezier(.3,1.5,.5,1) both; }
+  .bubble b { color: #fdba74; font-weight: 700; }
+  .bubble::after { content: ""; position: absolute; width: 10px; height: 10px; background: #0f1d4a; transform: rotate(45deg); }
+  .bubble.below::after { top: -5px; left: 22px; } .bubble.above::after { bottom: -5px; left: 22px; } .bubble.left::after { right: -5px; top: 14px; } .bubble.right::after { left: -5px; top: 14px; }
+
+  /* overlays fixed to the frame */
+  .toast { position: absolute; right: 20px; top: 20px; z-index: 96; background: #fff; border: 1px solid #bbf7d0; border-left: 4px solid #22c55e; border-radius: 10px; box-shadow: 0 18px 34px -14px rgba(15,23,42,.45); padding: 11px 16px; display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; color: #14532d; animation: toastIn .4s ease both; }
+  .toast svg { color: #16a34a; width: 18px; height: 18px; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } }
+  .endcard { position: absolute; inset: 0; z-index: 97; display: none; place-items: center; text-align: center; color: #fff; background: radial-gradient(700px 300px at 20% 0%, rgba(96,165,250,.35), transparent 60%), linear-gradient(135deg, #0f1d4a, #13286e 55%, #1d4ed8); }
+  .endcard.show { display: grid; animation: sceneIn .5s ease both; }
+  .endcard .lg { background: #fff; border-radius: 12px; padding: 10px 16px; display: inline-block; }
+  .endcard .lg img { height: 40px; display: block; }
+  .endcard .flow { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 26px 0 14px; font-size: 18px; font-weight: 600; }
+  .endcard .flow span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); padding: 8px 14px; border-radius: 10px; }
+  .endcard .flow i { color: #fdba74; font-style: normal; }
+  .endcard h3 { font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+  .endcard p { color: #c7d4f5; font-size: 15px; margin-top: 8px; }
+  .endcard a { display: inline-flex; margin-top: 22px; background: #c95a0a; color: #fff; font-weight: 600; font-size: 15px; padding: 12px 22px; border-radius: 10px; text-decoration: none; }
+  .endcard .web { margin-top: 18px; font-size: 13px; color: #93a6d6; }
+  .rec .endcard a { display: none; }
+
+  /* player controls: a round pause button bottom-left and a round full-screen button bottom-right */
+  .ctrl { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 99; color: #fff; }
+  .ctrl button { border: 0; cursor: pointer; font: inherit; color: inherit; position: absolute; bottom: 26px; width: 58px; height: 58px; border-radius: 50%; background: rgba(19,40,110,.92); display: grid; place-items: center; box-shadow: 0 14px 30px -12px rgba(2,8,40,.7); transition: transform .15s, background .2s; }
+  .ctrl button:hover { transform: scale(1.06); background: #13286e; }
+  .ctrl button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+  .play { left: 26px; }
+  .play svg { width: 18px; height: 18px; fill: #fff; stroke: none; }
+  .fs { right: 26px; }
+  .fs svg { width: 20px; height: 20px; }
+  .chaps { display: none; }  /* chapter list kept in the page for progress tracking, not shown */
+  .chap u { display: block; }
+  .rec .ctrl { display: none; }
+  .sample { position: absolute; left: 14px; bottom: 12px; z-index: 95; font-size: 11px; font-weight: 600; color: #64748b; background: rgba(255,255,255,.85); border: 1px solid #e2e6ee; padding: 3px 9px; border-radius: 999px; display: none; }
+  .rec .sample { display: block; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="steth" viewBox="0 0 24 24"><path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1L14 9V3"/></symbol>
+  <symbol id="bill" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="pill" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="bed" viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20"/><circle cx="7" cy="12" r="2"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+  <symbol id="hosp" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M10 8h4M12 6v4M9 21v-4h6v4"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="rupee" viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.7s7 7.3 7 12.3a7 7 0 0 1-14 0c0-5 7-12.3 7-12.3z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+</svg>
+
+<div id="stage">
+ <div id="cam">
+  <div class="chrome"><i></i><i></i><i></i><div class="url"><svg class="i"><use href="#lock"/></svg><span id="url">trio-demo.himstrio.com/dashboard</span></div></div>
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></div>
+      <div class="nav" data-n="dash"><svg class="i"><use href="#grid"/></svg>Dashboard</div>
+      <div class="nav" data-n="reg"><svg class="i"><use href="#user"/></svg>Patients</div>
+      <div class="nav" data-n="opd"><svg class="i"><use href="#list"/></svg>OPD Visits</div>
+      <div class="nav" data-n="emr"><svg class="i"><use href="#steth"/></svg>Doctor Workbench</div>
+      <div class="nav" data-n="ipd"><svg class="i"><use href="#bed"/></svg>IPD &amp; Beds</div>
+      <div class="nav" data-n="lab"><svg class="i"><use href="#flask"/></svg>Pathology</div>
+      <div class="nav" data-n="bill"><svg class="i"><use href="#bill"/></svg>Bills</div>
+      <div class="nav" data-n="pha"><svg class="i"><use href="#pill"/></svg>Pharmacy</div>
+      <div class="nav" data-n="rep"><svg class="i"><use href="#chart"/></svg>Reports</div>
+    </aside>
+    <div class="main">
+      <div class="top">
+        <div class="ttl"><svg class="i" style="color:#64748b"><use href="#grid"/></svg>HIMS</div>
+        <div class="sp"></div>
+        <div class="pill"><svg class="i" style="width:13px;height:13px"><use href="#search"/></svg>Search patients, bills…</div>
+        <div class="pill"><svg class="i" style="width:13px;height:13px"><use href="#globe"/></svg>English</div>
+        <div class="pill"><svg class="i" style="width:13px;height:13px"><use href="#hosp"/></svg>Trio Demo Hospital</div>
+        <div class="av">U</div>
+      </div>
+      <div class="content">
+
+<!-- ============ DASHBOARD ============ -->
+<div class="scene" data-p="dash">
+  <div class="ph"><h2>Dashboard</h2><span class="crumb">Thursday, 3 December 2026</span></div>
+  <div class="stats five">
+    <div class="stat s-blue" id="d-pt"><div><span>Patients Today</span><b>42</b></div><svg class="i"><use href="#users"/></svg></div>
+    <div class="stat s-green" id="d-opd"><div><span>OPD Visits Today</span><b>68</b></div><svg class="i"><use href="#list"/></svg></div>
+    <div class="stat s-sky" id="d-new"><div><span>New OPD Visits</span><b>41</b></div><svg class="i"><use href="#user"/></svg></div>
+    <div class="stat s-sky"><div><span>Follow-up Visits</span><b>27</b></div><svg class="i"><use href="#swap"/></svg></div>
+    <div class="stat s-amber"><div><span>OPD Queue</span><b>12</b></div><svg class="i"><use href="#clock"/></svg></div>
+    <div class="stat s-green" id="d-done"><div><span>OPD Completed</span><b>51</b></div><svg class="i"><use href="#checkc"/></svg></div>
+    <div class="stat s-green" id="d-rev"><div><span>OPD Revenue Today</span><b>₹48,650</b></div><svg class="i"><use href="#rupee"/></svg></div>
+    <div class="stat s-amber"><div><span>Active IPD Admissions</span><b>37</b></div><svg class="i"><use href="#bed"/></svg></div>
+    <div class="stat s-red" id="d-lab"><div><span>Pending Lab Orders</span><b>9</b></div><svg class="i"><use href="#flask"/></svg></div>
+  </div>
+  <div class="g" style="grid-template-columns: 1fr 1fr;">
+    <div class="card" id="d-qa">
+      <div class="ct"><svg class="i"><use href="#plus"/></svg>Quick Actions</div>
+      <div class="g" style="grid-template-columns: repeat(4, 1fr); gap: 8px;">
+        <div class="qa" id="d-newpt"><svg class="i"><use href="#user"/></svg>New Patient</div>
+        <div class="qa"><svg class="i"><use href="#list"/></svg>New OPD Visit</div>
+        <div class="qa"><svg class="i"><use href="#bed"/></svg>New Admission</div>
+        <div class="qa"><svg class="i"><use href="#bill"/></svg>New Bill</div>
+        <div class="qa"><svg class="i"><use href="#drop"/></svg>Lab Order</div>
+        <div class="qa"><svg class="i"><use href="#pill"/></svg>Pharmacy Sale</div>
+        <div class="qa"><svg class="i"><use href="#cal"/></svg>Appointment</div>
+        <div class="qa"><svg class="i"><use href="#chart"/></svg>Reports</div>
+      </div>
+    </div>
+    <div class="card" id="d-recent">
+      <div class="ct"><svg class="i"><use href="#users"/></svg>Recent Patients</div>
+      <table id="d-rt">
+        <tr><th>Patient</th><th>Phone</th><th>Registered</th><th>Status</th></tr>
+        <tr><td><b>Mr. Vikas Shinde</b><small>TDH-26-0192</small></td><td>98903 22145</td><td>11:05 AM</td><td><span class="tag amber">Waiting</span></td></tr>
+        <tr><td><b>Mrs. Sunita Pawar</b><small>TDH-26-0191</small></td><td>97665 18820</td><td>10:48 AM</td><td><span class="tag amber">Waiting</span></td></tr>
+        <tr><td><b>Mr. Rahul More</b><small>TDH-25-2287</small></td><td>99220 46613</td><td>10:20 AM</td><td><span class="tag blue">In consultation</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REGISTER ============ -->
+<div class="scene" data-p="reg">
+  <div class="ph"><h2>New Patient Registration</h2><span class="crumb">Patients / Register</span><span class="step">Step 1 · Register</span></div>
+  <div class="g" style="grid-template-columns: 1fr 318px;">
+    <div class="card">
+      <div class="sect">Contact &amp; ABHA</div>
+      <div class="row" style="grid-template-columns: 220px 1fr 128px; align-items: end;">
+        <div class="fld"><span class="lbl">Mobile number <em>*</em></span><div class="inp" id="r-mob"><span class="pre">+91</span><span class="v" data-ph="10-digit mobile"></span></div></div>
+        <div class="fld"><span class="lbl">ABHA number</span><div class="inp" id="r-abha"><svg class="i"><use href="#link"/></svg><span class="v" data-ph="14-digit ABHA number or ABHA address"></span></div></div>
+        <div class="btn ghost" id="r-verify"><svg class="i"><use href="#refresh"/></svg><span>Verify ABHA</span></div>
+      </div>
+      <div class="sect">Patient details</div>
+      <div class="row" style="grid-template-columns: 90px 1fr 1fr;">
+        <div class="fld"><span class="lbl">Prefix <em>*</em></span><div class="inp" id="r-pre"><span class="v" data-ph="Select"></span></div></div>
+        <div class="fld"><span class="lbl">First name <em>*</em></span><div class="inp" id="r-fn"><span class="v" data-ph="First name"></span></div></div>
+        <div class="fld"><span class="lbl">Last name</span><div class="inp" id="r-ln"><span class="v" data-ph="Last name"></span></div></div>
+      </div>
+      <div class="row" style="grid-template-columns: 1.25fr 1fr .6fr .7fr;">
+        <div class="fld"><span class="lbl">Gender <em>*</em></span><div class="chips"><span class="chip" id="r-gf">Female</span><span class="chip">Male</span><span class="chip">Other</span></div></div>
+        <div class="fld"><span class="lbl">Date of birth</span><div class="inp" id="r-dob"><span class="v" data-ph="DD/MM/YYYY"></span></div></div>
+        <div class="fld"><span class="lbl">Age</span><div class="inp" id="r-age"><span class="v" data-ph="Years"></span></div></div>
+        <div class="fld"><span class="lbl">Blood group</span><div class="inp" id="r-bg"><span class="v" data-ph="Select"></span></div></div>
+      </div>
+      <div class="row" style="grid-template-columns: 1fr 200px;">
+        <div class="fld"><span class="lbl">Address</span><div class="inp" id="r-addr"><span class="v" data-ph="House, area, city, PIN"></span></div></div>
+        <div class="fld"><span class="lbl">Emergency contact</span><div class="inp" id="r-emg"><span class="v" data-ph="Name · mobile"></span></div></div>
+      </div>
+      <div class="row" style="grid-template-columns: 1fr auto; align-items: end; margin: 4px 0 0;">
+        <div class="fld"><span class="lbl">Patient class (who pays)</span><div class="chips"><span class="chip sel">Cash</span><span class="chip">Insurance / TPA</span><span class="chip">Corporate</span><span class="chip">CGHS</span></div></div>
+        <div class="btn" id="r-save"><svg class="i"><use href="#check"/></svg>Register patient</div>
+      </div>
+    </div>
+    <div class="card" id="sum">
+      <div class="ct"><svg class="i"><use href="#user"/></svg>Patient summary</div>
+      <div style="display:flex;gap:12px;align-items:center;margin:6px 0 14px">
+        <div class="av2" id="sum-av" style="width:46px;height:46px;font-size:15px;background:#f1f5f9;color:#94a3b8">?</div>
+        <div><b id="sum-name" style="font-size:15px;color:#0f172a">New patient</b><div id="sum-meta" style="font-size:12px;color:#64748b">Fill the form to begin</div></div>
+      </div>
+      <table>
+        <tr><td style="color:#64748b">UHID</td><td class="r"><b id="sum-uhid" style="color:#94a3b8;font-weight:500">Assigned on save</b></td></tr>
+        <tr><td style="color:#64748b">Mobile</td><td class="r" id="sum-mob">—</td></tr>
+        <tr><td style="color:#64748b">ABHA</td><td class="r" id="sum-abha"><span class="tag grey">Not linked</span></td></tr>
+        <tr><td style="color:#64748b">Class</td><td class="r"><span class="tag blue">Cash</span></td></tr>
+        <tr><td style="color:#64748b;border:0">Registered by</td><td class="r" style="border:0">Front desk · 11:38 AM</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OPD VISIT ============ -->
+<div class="scene" data-p="opd">
+  <div class="ph"><h2>OPD Visits</h2><span class="crumb">OPD / New visit</span><span class="step">Step 2 · OPD visit</span></div>
+  <div class="stats">
+    <div class="stat s-blue" id="o-totalc"><div><span>Total Visits</span><b id="o-total">68</b></div><svg class="i"><use href="#list"/></svg></div>
+    <div class="stat s-amber" id="o-waitc"><div><span>Waiting</span><b id="o-wait">12</b></div><svg class="i"><use href="#clock"/></svg></div>
+    <div class="stat s-sky"><div><span>In Consultation</span><b>5</b></div><svg class="i"><use href="#steth"/></svg></div>
+    <div class="stat s-green"><div><span>Completed</span><b>51</b></div><svg class="i"><use href="#checkc"/></svg></div>
+  </div>
+  <div class="g" style="grid-template-columns: 1fr 392px;">
+    <div class="card">
+      <div class="ct"><svg class="i"><use href="#plus"/></svg>New OPD visit</div>
+      <div class="fld" style="margin-bottom:11px"><span class="lbl">Patient <em>*</em></span>
+        <div class="inp" id="o-pat"><svg class="i"><use href="#search"/></svg><span class="v" data-ph="Search by name, UHID or mobile"></span></div>
+        <div class="dd" id="o-dd">
+          <div class="opt hl" id="o-opt"><div class="av2" style="width:28px;height:28px;font-size:11px">PD</div><div><b>Mrs. Priya Deshmukh</b><br><small>TDH-26-0193 · 34 Y / F · 98765 43210</small></div><span class="tag green" style="margin-left:auto"><svg class="i"><use href="#check"/></svg>ABHA</span></div>
+          <div class="opt"><div class="av2" style="width:28px;height:28px;font-size:11px;background:#e0e7ff;color:#4338ca">PD</div><div><b>Mr. Prakash Deshpande</b><br><small>TDH-25-1147 · 61 Y / M · 94221 70385</small></div></div>
+        </div>
+        <div class="inp hide" id="o-patc" style="height:44px;background:#f8fafc"><div class="av2" style="width:28px;height:28px;font-size:11px">PD</div><div style="line-height:1.25"><b style="font-weight:600">Mrs. Priya Deshmukh</b><br><small style="color:#64748b;font-size:11.5px">TDH-26-0193 · 34 Y / F · 98765 43210</small></div><span class="tag green" style="margin-left:auto"><svg class="i"><use href="#check"/></svg>ABHA verified</span><span class="tag blue">Cash</span></div>
+      </div>
+      <div class="row" style="grid-template-columns: 1fr 1fr;">
+        <div class="fld"><span class="lbl">Department <em>*</em></span><div class="inp" id="o-dep"><span class="v" data-ph="Select department"></span></div>
+          <div class="dd" id="o-dd2"><div class="opt hl" id="o-gm">General Medicine</div><div class="opt">Orthopaedics</div><div class="opt">Obstetrics &amp; Gynaecology</div><div class="opt">Paediatrics</div></div></div>
+        <div class="fld"><span class="lbl">Visit type</span><div class="chips"><span class="chip sel">New</span><span class="chip">Follow-up</span><span class="chip">Emergency</span></div></div>
+      </div>
+      <span class="lbl">Doctor <em>*</em></span>
+      <div class="g" id="o-docs" style="grid-template-columns: 1fr 1fr; gap: 8px; opacity:.35; transition: opacity .4s">
+        <div class="inp" id="o-doc1" style="height:50px"><div class="av2" style="width:30px;height:30px;font-size:11px;background:#dbeafe;color:#1d4ed8">AK</div><div style="line-height:1.25"><b style="font-weight:600">Dr. Amit Kulkarni</b><br><small style="color:#64748b">MD Medicine · ₹500</small></div><span class="tag green" style="margin-left:auto">Available</span></div>
+        <div class="inp" style="height:50px"><div class="av2" style="width:30px;height:30px;font-size:11px;background:#fef3c7;color:#b45309">SJ</div><div style="line-height:1.25"><b style="font-weight:600">Dr. Sneha Joshi</b><br><small style="color:#64748b">MD Medicine · ₹600</small></div><span class="tag amber" style="margin-left:auto">In OPD</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px dashed #e2e6ee">
+        <div style="flex:1" id="o-feebox"><span class="lbl" style="margin:0">Consultation fee</span><b id="o-fee" style="font-size:16px;color:#0f172a">—</b> <small id="o-fee-note" style="color:#64748b"></small></div>
+        <div class="btn" id="o-save"><svg class="i"><use href="#check"/></svg>Create visit</div>
+      </div>
+    </div>
+    <div class="card" id="o-qcard" style="position:relative;min-height:330px">
+      <div class="ct"><svg class="i"><use href="#list"/></svg>Today's queue · Dr. Amit Kulkarni</div>
+      <table id="o-q">
+        <tr><th>Token</th><th>Patient</th><th>Status</th></tr>
+        <tr><td><b>11</b></td><td><b>Mr. Rahul More</b><small>Follow-up · 42 Y / M</small></td><td><span class="tag blue">In consultation</span></td></tr>
+        <tr><td><b>12</b></td><td><b>Mrs. Sunita Pawar</b><small>New · 51 Y / F</small></td><td><span class="tag amber">Waiting</span></td></tr>
+        <tr><td><b>13</b></td><td><b>Mr. Vikas Shinde</b><small>New · 29 Y / M</small></td><td><span class="tag amber">Waiting</span></td></tr>
+      </table>
+      <div id="o-token" class="hide" style="position:absolute;right:16px;bottom:16px;left:16px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px">
+        <div style="width:58px;height:58px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:26px;font-weight:800">14</div>
+        <div><div style="font-size:11px;letter-spacing:.08em;font-weight:700;opacity:.8">TOKEN ISSUED</div><b style="font-size:15px">Mrs. Priya Deshmukh</b><div style="font-size:12px;opacity:.85">Visit OPD-3762 · Room 4</div></div>
+        <div class="btn ghost" style="margin-left:auto;height:32px;font-size:12px"><svg class="i"><use href="#print"/></svg>Token slip</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EMR ============ -->
+<div class="scene" data-p="emr">
+  <div class="ph"><h2>Consultation</h2><span class="crumb">Doctor Workbench / Token 14</span><span class="step">Step 3 · EMR &amp; Rx</span></div>
+  <div id="e-head">
+    <div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:10px">
+      <div class="av2">PD</div>
+      <div><b style="font-size:14.5px;color:#0f172a">Mrs. Priya Deshmukh</b><div style="font-size:12px;color:#64748b">34 Y / Female · B+ · TDH-26-0193 · OPD-3762</div></div>
+      <span class="tag green"><svg class="i"><use href="#check"/></svg>ABHA verified</span><span class="tag blue">Cash</span><span class="tag violet">Token 14</span>
+      <div style="margin-left:auto;text-align:right;font-size:12px;color:#64748b">Dr. Amit Kulkarni<br>General Medicine</div>
+    </div>
+    <div class="g" style="grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px;">
+      <div class="card" style="padding:7px 12px"><span class="lbl" style="margin:0">BP</span><b>118/76</b> <small style="color:#94a3b8">mmHg</small></div>
+      <div class="card" style="padding:7px 12px"><span class="lbl" style="margin:0">Pulse</span><b>84</b> <small style="color:#94a3b8">/min</small></div>
+      <div class="card" style="padding:7px 12px;border-color:#fed7aa;background:#fff7ed"><span class="lbl" style="margin:0">Temperature</span><b style="color:#c2410c">100.4</b> <small style="color:#94a3b8">°F</small></div>
+      <div class="card" style="padding:7px 12px"><span class="lbl" style="margin:0">SpO₂</span><b>98</b> <small style="color:#94a3b8">%</small></div>
+      <div class="card" style="padding:7px 12px"><span class="lbl" style="margin:0">Weight</span><b>58</b> <small style="color:#94a3b8">kg</small></div>
+    </div>
+  </div>
+  <div class="g" style="grid-template-columns: 1fr 1.15fr;">
+    <div class="card">
+      <div class="fld" style="margin-bottom:10px"><span class="lbl">Chief complaints</span><div class="inp tall" id="e-cc"><span class="v" data-ph="Type complaints…"></span></div></div>
+      <div class="fld" style="margin-bottom:10px"><span class="lbl">Diagnosis (ICD-10)</span>
+        <div class="inp" id="e-dx"><svg class="i"><use href="#search"/></svg><span class="v" data-ph="Search diagnosis or ICD-10 code"></span></div>
+        <div class="dd" id="e-dd"><div class="opt hl" id="e-dxo"><span class="tag blue">B34.9</span>Viral infection, unspecified</div><div class="opt"><span class="tag grey">J06.9</span>Acute upper respiratory infection</div><div class="opt"><span class="tag grey">A90</span>Dengue fever</div></div>
+        <div class="chips" id="e-dxc" style="margin-top:6px;min-height:24px"></div>
+      </div>
+      <div class="fld"><span class="lbl">Investigations</span>
+        <div class="inp" id="e-inv"><svg class="i"><use href="#search"/></svg><span class="v" data-ph="Search test"></span></div>
+        <div class="dd" id="e-dd3"><div class="opt hl" id="e-cbc"><b>CBC</b> — Complete Blood Count<small style="margin-left:auto">Pathology · ₹350</small></div><div class="opt"><b>CRP</b> — C-Reactive Protein<small style="margin-left:auto">Pathology · ₹450</small></div></div>
+        <div class="chips" id="e-invc" style="margin-top:6px;min-height:24px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin-bottom:8px"><svg class="i"><use href="#pill"/></svg>Prescription <span class="tag grey" style="margin-left:auto">Language: English</span></div>
+      <div class="fld" style="margin-bottom:6px">
+        <div class="inp" id="e-med"><svg class="i"><use href="#search"/></svg><span class="v" data-ph="Add medicine"></span></div>
+        <div class="dd" id="e-dd2"><div class="opt hl" id="e-m1"><b>Tab. Paracetamol 650 mg</b><small style="margin-left:auto">In stock · 1,240</small></div><div class="opt"><b>Tab. Paracetamol 500 mg</b><small style="margin-left:auto">In stock · 860</small></div></div>
+        <div class="dd" id="e-dd4"><div class="opt hl" id="e-m2"><b>Tab. Cetirizine 10 mg</b><small style="margin-left:auto">In stock · 610</small></div></div>
+      </div>
+      <table id="e-rx"><tr><th>Medicine</th><th>Dose</th><th>When</th><th class="r">Days</th></tr></table>
+      <div style="margin-top:10px"><span class="lbl">Advice</span>
+        <div class="chips" style="margin-bottom:6px"><span class="chip" id="e-adv">Fever care</span><span class="chip">Diet</span><span class="chip">Review</span></div>
+        <div class="inp tall" id="e-advt" style="height:40px;padding-top:9px"><span class="v" data-ph="Advice for the patient"></span></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+    <div class="btn ghost">Save draft</div>
+    <div class="btn" id="e-save"><svg class="i"><use href="#print"/></svg>Save &amp; print Rx</div>
+  </div>
+</div>
+
+<!-- ============ PAYMENT ============ -->
+<div class="scene" data-p="bill">
+  <div class="ph"><h2>OPD Bill</h2><span class="crumb">Bills / New OPD bill</span><span class="step">Step 4 · Payment</span></div>
+  <div class="card" style="display:grid;grid-template-columns:repeat(6,auto);gap:22px;padding:10px 16px;margin-bottom:10px;font-size:12px;color:#64748b">
+    <div>Patient<br><b style="color:#0f172a;font-size:13px">Mrs. Priya Deshmukh</b></div>
+    <div>UHID<br><b style="color:#0f172a;font-size:13px">TDH-26-0193</b></div>
+    <div>Visit<br><b style="color:#0f172a;font-size:13px">OPD-3762</b></div>
+    <div>Doctor<br><b style="color:#0f172a;font-size:13px">Dr. Amit Kulkarni</b></div>
+    <div>Class<br><span class="tag blue">Cash</span></div>
+    <div>Bill date<br><b style="color:#0f172a;font-size:13px">03-Dec-2026 <svg class="i" style="width:11px;height:11px;color:#94a3b8"><use href="#lock"/></svg></b></div>
+  </div>
+  <div class="g" style="grid-template-columns: 1fr 360px;">
+    <div class="card" id="p-linecard">
+      <div class="ct"><svg class="i"><use href="#bill"/></svg>Bill lines <span class="tag green" style="margin-left:auto"><svg class="i"><use href="#check"/></svg>Added automatically</span></div>
+      <table id="p-lines">
+        <tr><th>#</th><th>Service</th><th>Added from</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>
+        <tr class="ln hide"><td>1</td><td><b>Consultation</b><small>Dr. Amit Kulkarni · General Medicine</small></td><td><span class="tag violet">OPD visit</span></td><td class="r">1</td><td class="r">500.00</td><td class="r"><b>500.00</b></td></tr>
+        <tr class="ln hide"><td>2</td><td><b>CBC — Complete Blood Count</b><small>Pathology</small></td><td><span class="tag blue">Doctor's order</span></td><td class="r">1</td><td class="r">350.00</td><td class="r"><b>350.00</b></td></tr>
+      </table>
+      <div style="margin:12px 0 0 auto;width:260px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;color:#64748b">Subtotal<span>₹850.00</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;color:#64748b">Discount<span>₹0.00</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px dashed #e2e6ee;font-weight:700;font-size:15px;color:#0f172a">Net payable<span>₹850.00</span></div>
+      </div>
+    </div>
+    <div class="card" id="p-paycard" style="position:relative;overflow:hidden">
+      <div class="ct"><svg class="i"><use href="#rupee"/></svg>Payment</div>
+      <div style="background:#f8fafc;border:1px solid #e6e9f0;border-radius:9px;padding:10px 12px;margin-bottom:12px"><span class="lbl" style="margin:0">Amount to collect</span><b style="font-size:24px;color:#0f172a">₹850.00</b></div>
+      <span class="lbl">Payment mode</span>
+      <div class="chips" style="margin-bottom:12px"><span class="chip sel" id="p-cash">Cash</span><span class="chip" id="p-upi">UPI</span><span class="chip">Card</span><span class="chip">Split</span></div>
+      <div class="fld" style="margin-bottom:10px"><span class="lbl">UPI reference no.</span><div class="inp" id="p-ref"><span class="v" data-ph="12-digit UTR"></span></div></div>
+      <div class="fld" style="margin-bottom:14px"><span class="lbl">Amount received</span><div class="inp"><span class="pre">₹</span><span class="v">850.00</span></div></div>
+      <div class="btn green" id="p-save" style="width:100%"><svg class="i"><use href="#check"/></svg>Collect ₹850</div>
+      <div id="p-rcpt" class="hide" style="position:absolute;inset:0;background:#fff;padding:22px 20px;text-align:center">
+        <div style="width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;margin:4px auto 10px"><svg class="i" style="width:28px;height:28px"><use href="#check"/></svg></div>
+        <b style="font-size:17px;color:#0f172a">Payment received</b>
+        <div style="color:#64748b;margin-top:4px">Receipt RCPT-26-1042</div>
+        <table style="margin:14px 0;text-align:left">
+          <tr><td style="color:#64748b">Amount</td><td class="r"><b>₹850.00</b></td></tr>
+          <tr><td style="color:#64748b">Mode</td><td class="r">UPI · 4127 8890 1123</td></tr>
+          <tr><td style="color:#64748b">Date &amp; time</td><td class="r">03-Dec-2026, 11:52 AM</td></tr>
+          <tr><td style="color:#64748b;border:0">Collected by</td><td class="r" style="border:0">Billing counter 1</td></tr>
+        </table>
+        <div style="display:flex;gap:8px"><div class="btn" style="flex:1"><svg class="i"><use href="#print"/></svg>Print receipt</div><div class="btn ghost" style="flex:1">PDF</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      </div>
+    </div>
+  </div>
+  <div id="cursor"><svg viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+ </div>
+
+  <div class="endcard" id="end">
+    <div>
+      <div class="lg"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></div>
+      <div class="flow"><span>Register</span><i>→</i><span>OPD visit</span><i>→</i><span>EMR &amp; Rx</span><i>→</i><span>Payment</span></div>
+      <h3>One patient file, every desk</h3>
+      <p>Nothing typed twice. Every order reaches the bill.</p>
+      <a href="index.html#demo" target="_top">Get a free demo →</a>
+      <div class="web">Trio HIMS · Landmark TechEdge, Pune</div>
+    </div>
+  </div>
+  <span class="sample">Sample patient · illustration</span>
+
+  <div class="ctrl">
+    <button class="play" id="playbtn" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+    <div class="chaps">
+      <button class="chap" data-c="0"><span><b>1</b>Register</span><i><u></u></i></button>
+      <button class="chap" data-c="1"><span><b>2</b>OPD visit</span><i><u></u></i></button>
+      <button class="chap" data-c="2"><span><b>3</b>EMR &amp; Rx</span><i><u></u></i></button>
+      <button class="chap" data-c="3"><span><b>4</b>Payment</span><i><u></u></i></button>
+    </div>
+    <button class="fs" id="fs" aria-label="Full screen"><svg class="i"><use href="#expand"/></svg></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage'), cam = document.getElementById('cam'), cursor = document.getElementById('cursor');
+  var params = new URLSearchParams(location.search);
+  var ONCE = params.get('once');
+  var START = +(params.get('scene') || (ONCE && ONCE !== 'all' ? ONCE : 0));
+  if (params.get('rec')) document.documentElement.classList.add('rec');
+  var SC = 1;
+  function fit() { SC = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = 'scale(' + SC + ')'; }
+  fit(); addEventListener('resize', fit);
+
+  var panels = {}; [].forEach.call(document.querySelectorAll('.scene'), function (s) { panels[s.dataset.p] = { el: s, html: s.innerHTML }; });
+  var chaps = [].slice.call(document.querySelectorAll('.chap'));
+  var S = { token: 0, paused: false, dry: false, elapsed: 0, cur: 0 };
+  var Z = { z: 1, x: 0, y: 0 };
+  var DUR = [1, 1, 1, 1];
+  var cx = 700, cy = 420;
+  var SPEED = +(params.get('speed') || 0.8);   // 1 = original pace; lower = faster
+  window.WT_MARKS = [];
+
+  function q(sel) { return stage.querySelector(sel); }
+  function sleep(ms) {
+    ms *= SPEED;
+    S.elapsed += ms;
+    if (S.dry) return Promise.resolve();
+    var my = S.token;
+    return new Promise(function (res, rej) {
+      var left = ms, last = performance.now();
+      (function tick(now) {
+        if (my !== S.token) return rej('cancel');
+        if (!S.paused) left -= now - last;
+        last = now;
+        progress(Math.max(left, 0));
+        if (left <= 0) res(); else requestAnimationFrame(tick);
+      })(last);
+    });
+  }
+  function progress(left) {
+    var u = chaps[S.cur] && chaps[S.cur].querySelector('u');
+    if (u) u.style.width = Math.min(100, ((S.elapsed - left) / DUR[S.cur]) * 100) + '%';
+  }
+
+  /* ---- layout + camera (all positions are in un-zoomed frame pixels) ---- */
+  function lay(el) {
+    var x = 0, y = 0, e = el;
+    while (e && e !== cam) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+  function box(t) {
+    var list = Array.isArray(t) ? t : [t], b = null;
+    list.forEach(function (el) { var r = lay(el); if (!b) b = r; else { var x2 = Math.max(b.x + b.w, r.x + r.w), y2 = Math.max(b.y + b.h, r.y + r.h); b.x = Math.min(b.x, r.x); b.y = Math.min(b.y, r.y); b.w = x2 - b.x; b.h = y2 - b.y; } });
+    return b;
+  }
+  function camSet(z, x, y, ms) {
+    Z.z = z; Z.x = x; Z.y = y;
+    if (!S.dry) { cam.style.transitionDuration = ms * SPEED + 'ms'; cam.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')'; }
+    return ms ? sleep(ms) : Promise.resolve();
+  }
+  function lookPt(px, py, z, ms) {
+    z = Math.min(1.1, 1 + (z - 1) * 0.15); // gentle: at least ~90% of the screen stays in view
+    var x = 640 - px * z, y = 360 - py * z;
+    x = Math.min(0, Math.max(1280 - 1280 * z, x)); y = Math.min(0, Math.max(720 - 720 * z, y));
+    return camSet(z, x, y, ms == null ? 1000 : ms);
+  }
+  function look(t, z, ms, fx, fy) { var b = box(t); return lookPt(b.x + b.w * (fx == null ? .5 : fx), b.y + b.h * (fy == null ? .5 : fy), z, ms); }
+  function wide(ms) { return camSet(1, 0, 0, ms == null ? 900 : ms); }
+  function visible(px, py) {
+    var vx = -Z.x / Z.z, vy = -Z.y / Z.z, vw = 1280 / Z.z, vh = 720 / Z.z, m = 70 / Z.z;
+    return px > vx + m && px < vx + vw - m && py > vy + m && py < vy + vh - m;
+  }
+
+  /* ---- cursor ---- */
+  async function moveTo(el, fx, fy) {
+    var b = lay(el), px = b.x + b.w * (fx == null ? .5 : fx), py = b.y + b.h * (fy == null ? .5 : fy);
+    if (!visible(px, py)) await lookPt(px, py, Z.z, 800);
+    var d = Math.hypot(px - cx, py - cy), t = Math.max(300, Math.min(750, d * 1.6));
+    cx = px; cy = py;
+    if (!S.dry) { cursor.style.transitionDuration = t * SPEED + 'ms'; cursor.style.transform = 'translate(' + (px - 3) + 'px,' + (py - 3) + 'px)'; }
+    await sleep(t + 40);
+  }
+  async function click(el, fx, fy) {
+    await moveTo(el, fx, fy);
+    if (!S.dry) {
+      cursor.classList.add('down'); el.classList.add('pressed');
+      var rp = document.createElement('div'); rp.className = 'ripple'; rp.style.left = cx + 'px'; rp.style.top = cy + 'px'; cam.appendChild(rp);
+      setTimeout(function () { rp.remove(); }, 600);
+      setTimeout(function () { cursor.classList.remove('down'); el.classList.remove('pressed'); }, 150);
+    }
+    await sleep(230);
+  }
+  function blurAll() { [].forEach.call(stage.querySelectorAll('.inp.focus'), function (e) { e.classList.remove('focus'); }); }
+  async function type(el, text, speed) {
+    blurAll(); el.classList.add('focus');
+    var v = el.querySelector('.v');
+    for (var i = 0; i < text.length; i++) { v.textContent += text[i]; await sleep((speed || 50) + (i % 3) * 10); }
+    await sleep(160);
+  }
+  async function fill(el, text) { el.classList.add('auto'); el.querySelector('.v').textContent = text; await sleep(150); }
+  function openDD(el) { el.style.display = ''; el.classList.add('show'); }
+  function closeDD(el) { el.classList.remove('show'); el.style.display = 'none'; }
+  function setNav(n, url) {
+    [].forEach.call(stage.querySelectorAll('.nav'), function (e) { e.classList.toggle('on', e.dataset.n === n); });
+    document.getElementById('url').textContent = 'trio-demo.himstrio.com' + url;
+  }
+  function view(p, nav, url) {
+    clearBubble();
+    Object.keys(panels).forEach(function (k) { panels[k].el.classList.toggle('on', k === p); });
+    setNav(nav || p, url);
+  }
+  function clearBubble() { [].forEach.call(stage.querySelectorAll('.bubble'), function (e) { e.remove(); }); }
+  function clearOverlays() { [].forEach.call(stage.querySelectorAll('.bubble, .toast, .ripple'), function (e) { e.remove(); }); }
+  function bubble(html, el, side) {
+    if (S.dry) return;
+    clearBubble();
+    var b = document.createElement('div'); b.className = 'bubble ' + side; b.innerHTML = html; cam.appendChild(b);
+    var p = lay(el), w = b.offsetWidth, h = b.offsetHeight;
+    var bx = p.x, by = p.y + p.h + 12;
+    if (side === 'above') by = p.y - h - 12;
+    if (side === 'left') { bx = p.x - w - 14; by = p.y; }
+    if (side === 'right') { bx = p.x + p.w + 14; by = p.y; }
+    var vx = -Z.x / Z.z, vw = 1280 / Z.z;
+    if (side === 'below' || side === 'above') bx = Math.max(vx + 10, Math.min(vx + vw - w - 10, bx));
+    b.style.left = bx + 'px'; b.style.top = by + 'px';
+  }
+  function toast(text) {
+    if (S.dry) return;
+    [].forEach.call(stage.querySelectorAll('.toast'), function (e) { e.remove(); });
+    var t = document.createElement('div'); t.className = 'toast'; t.innerHTML = '<svg class="i"><use href="#checkc"/></svg>' + text;
+    stage.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+  function show(el, cls) { el.classList.remove('hide'); if (cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); } }
+  function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  /* ---------------- the four steps ---------------- */
+  var SCRIPTS = [
+    async function register() {
+      view('dash', 'dash', '/dashboard'); await camSet(1, 0, 0, 0);
+      await sleep(900);
+      await look(q('#d-qa'), 1.5, 1000);
+      q('#d-newpt').classList.add('hot');
+      await click(q('#d-newpt'));
+      await sleep(150);
+      view('reg', 'reg', '/patients/register');
+      await look(q('#r-mob'), 1.75, 900, 1.2, .5);
+      await click(q('#r-mob'), .6); await type(q('#r-mob'), '98765 43210', 45);
+      q('#sum-mob').textContent = '+91 98765 43210';
+      await click(q('#r-abha'), .5); await type(q('#r-abha'), '91-4402-7735-1186', 38);
+      var vb = q('#r-verify'); await click(vb);
+      vb.classList.add('busy'); vb.querySelector('span').textContent = 'Verifying…'; await sleep(800);
+      vb.classList.remove('busy', 'ghost'); vb.classList.add('green'); vb.innerHTML = '<svg class="i"><use href="#check"/></svg><span>Verified</span>';
+      blurAll();
+      q('#sum-abha').innerHTML = '<span class="tag green pop">Verified · linked</span>';
+      await look([q('#r-mob'), q('#r-age')], 1.45, 800);
+      bubble('<b>ABHA verified.</b> Name, gender and date of birth come from ABHA.', q('#r-verify'), 'below');
+      await fill(q('#r-pre'), 'Mrs.'); await fill(q('#r-fn'), 'Priya'); await fill(q('#r-ln'), 'Deshmukh');
+      q('#r-gf').classList.add('sel'); await sleep(150);
+      await fill(q('#r-dob'), '12/04/1992'); await fill(q('#r-age'), '34 Y');
+      var av = q('#sum-av'); av.textContent = 'PD'; av.style.cssText = 'width:46px;height:46px;font-size:15px'; av.classList.add('pop');
+      q('#sum-name').textContent = 'Mrs. Priya Deshmukh'; q('#sum-meta').textContent = '34 Y · Female · DOB 12-Apr-1992';
+      await sleep(1700); clearBubble();
+      await click(q('#r-bg')); await type(q('#r-bg'), 'B+', 80); q('#sum-meta').textContent = '34 Y · Female · B+';
+      await click(q('#r-addr'), .3); await type(q('#r-addr'), 'Flat 12, Shanti Apartments, Kothrud, Pune 411038', 22);
+      blurAll();
+      await look([q('#r-save'), q('#sum')], 1.3, 900);
+      await click(q('#r-save'));
+      toast('Patient registered · UHID TDH-26-0193');
+      var u = q('#sum-uhid'); u.textContent = 'TDH-26-0193'; u.style.cssText = 'color:#1d4ed8;font-weight:700'; u.parentElement.parentElement.classList.add('flash');
+      await sleep(300);
+      bubble('<b>Registered once.</b> The same UHID follows her to OPD, lab, pharmacy and billing.', q('#sum'), 'left');
+      await sleep(2400);
+      clearBubble(); await wide(800);
+    },
+    async function opd() {
+      view('opd', 'opd', '/opd/visits/new'); await camSet(1, 0, 0, 0);
+      await sleep(700);
+      await look(q('#o-pat'), 1.6, 900, .45, 1.8);
+      await click(q('#o-pat'), .3); await type(q('#o-pat'), 'Priya Desh', 60);
+      openDD(q('#o-dd')); await sleep(500);
+      await click(q('#o-opt'), .3);
+      closeDD(q('#o-dd')); q('#o-pat').classList.add('hide'); show(q('#o-patc'), 'pop');
+      await sleep(450);
+      await click(q('#o-dep'), .4); openDD(q('#o-dd2')); await sleep(450);
+      await click(q('#o-gm'), .3); closeDD(q('#o-dd2'));
+      q('#o-dep .v').textContent = 'General Medicine'; blurAll();
+      q('#o-docs').style.opacity = '1'; await sleep(400);
+      await click(q('#o-doc1'), .3);
+      q('#o-doc1').classList.add('focus'); q('#o-fee').textContent = '₹500'; q('#o-fee-note').textContent = '· goes on the patient\'s bill'; q('#o-feebox').classList.add('flash');
+      await sleep(600);
+      await click(q('#o-save'));
+      await look(q('#o-qcard'), 1.45, 900);
+      var tr = document.createElement('tr'); tr.className = 'slide'; tr.style.background = '#eff6ff';
+      tr.innerHTML = '<td><b style="color:#1d4ed8">14</b></td><td><b>Mrs. Priya Deshmukh</b><small>New · 34 Y / F</small></td><td><span class="tag amber">Waiting</span></td>';
+      q('#o-q tbody').appendChild(tr);
+      q('#o-wait').textContent = '13'; q('#o-total').textContent = '69';
+      toast('Visit OPD-3762 created · Token 14');
+      await sleep(350); show(q('#o-token'), 'pop'); q('#o-token').style.display = 'flex';
+      bubble('<b>Token issued.</b> She is in the doctor\'s queue, and the visit charge is on her bill.', q('#o-token'), 'above');
+      await sleep(2600);
+      clearBubble(); await wide(800);
+    },
+    async function emr() {
+      view('emr', 'emr', '/doctor-workbench/consultation/3762'); await camSet(1, 0, 0, 0);
+      await sleep(600);
+      await look(q('#e-head'), 1.35, 900);
+      await sleep(900);
+      await look(q('#e-cc'), 1.7, 900, .5, 1.6);
+      await click(q('#e-cc'), .3); await type(q('#e-cc'), 'Fever with body ache for 3 days, mild sore throat.', 26);
+      await click(q('#e-dx'), .4); await type(q('#e-dx'), 'viral', 70);
+      openDD(q('#e-dd')); await sleep(450);
+      await click(q('#e-dxo'), .3); closeDD(q('#e-dd'));
+      q('#e-dx .v').textContent = ''; blurAll();
+      q('#e-dxc').innerHTML = '<span class="tag blue pop">B34.9 · Viral infection, unspecified</span>';
+      await sleep(350);
+      var rx = q('#e-rx tbody');
+      await look(q('#e-med'), 1.6, 900, .5, 2.2);
+      await click(q('#e-med'), .4); await type(q('#e-med'), 'Paracet', 60);
+      openDD(q('#e-dd2')); await sleep(400);
+      await click(q('#e-m1'), .3); closeDD(q('#e-dd2'));
+      q('#e-med .v').textContent = '';
+      var r1 = document.createElement('tr'); r1.className = 'slide'; r1.innerHTML = '<td><b>Tab. Paracetamol 650 mg</b></td><td>1-0-1</td><td>After food</td><td class="r">5</td>'; rx.appendChild(r1);
+      await sleep(350);
+      await type(q('#e-med'), 'Cetiri', 60);
+      openDD(q('#e-dd4')); await sleep(400);
+      await click(q('#e-m2'), .3); closeDD(q('#e-dd4'));
+      q('#e-med .v').textContent = ''; blurAll();
+      var r2 = document.createElement('tr'); r2.className = 'slide'; r2.innerHTML = '<td><b>Tab. Cetirizine 10 mg</b></td><td>0-0-1</td><td>After food</td><td class="r">3</td>'; rx.appendChild(r2);
+      await sleep(350);
+      await click(q('#e-adv')); q('#e-adv').classList.add('sel');
+      await fill(q('#e-advt'), 'Plenty of oral fluids and rest. Review after 3 days if fever continues.');
+      await sleep(300);
+      await look(q('#e-inv'), 1.6, 900, .5, 1.4);
+      await click(q('#e-inv'), .4); await type(q('#e-inv'), 'CBC', 80);
+      openDD(q('#e-dd3')); await sleep(400);
+      await click(q('#e-cbc'), .3); closeDD(q('#e-dd3'));
+      q('#e-inv .v').textContent = ''; blurAll();
+      q('#e-invc').innerHTML = '<span class="tag blue pop">CBC</span><span class="tag green pop"><svg class="i"><use href="#check"/></svg>Sent to Pathology</span><span class="tag violet pop">Added to bill · ₹350</span>';
+      await sleep(900);
+      await look(q('#e-save'), 1.35, 900, .2, .1);
+      await click(q('#e-save'));
+      toast('Consultation saved · Rx printed · CBC sent to the lab');
+      bubble('<b>One save.</b> Rx printed, the test is with the lab, and its charge is on the bill.', q('#e-save'), 'left');
+      await sleep(2500);
+      clearBubble(); await wide(800);
+    },
+    async function pay() {
+      view('bill', 'bill', '/bills/opd/new?visit=3762'); await camSet(1, 0, 0, 0);
+      await sleep(500);
+      await look(q('#p-linecard'), 1.45, 900);
+      var lines = panels.bill.el.querySelectorAll('.ln');
+      for (var i = 0; i < lines.length; i++) { show(lines[i], 'slide'); await sleep(420); }
+      bubble('<b>Nothing to type.</b> The consultation and the doctor\'s CBC order are already here.', q('#p-lines'), 'below');
+      await sleep(2000); clearBubble();
+      await look(q('#p-paycard'), 1.55, 900);
+      await click(q('#p-upi')); q('#p-cash').classList.remove('sel'); q('#p-upi').classList.add('sel');
+      await click(q('#p-ref'), .4); await type(q('#p-ref'), '4127 8890 1123', 45); blurAll();
+      await click(q('#p-save'));
+      show(q('#p-rcpt'), 'pop');
+      toast('₹850 received by UPI · receipt RCPT-26-1042');
+      await sleep(1700);
+      await wide(800);
+      view('dash', 'dash', '/dashboard');
+      await sleep(500);
+      function setStat(sel, v) { var el = q(sel); el.querySelector('b').textContent = v; bump(el); }
+      setStat('#d-pt', '43'); setStat('#d-opd', '69'); setStat('#d-new', '42'); setStat('#d-done', '52'); setStat('#d-rev', '₹49,500'); setStat('#d-lab', '10');
+      var tr = document.createElement('tr'); tr.className = 'slide'; tr.style.background = '#f0fdf4';
+      tr.innerHTML = '<td><b>Mrs. Priya Deshmukh</b><small>TDH-26-0193</small></td><td>98765 43210</td><td>11:38 AM</td><td><span class="tag green">Paid · UPI</span></td>';
+      var hdr = q('#d-rt tr'); hdr.parentNode.insertBefore(tr, hdr.nextSibling);
+      await sleep(500);
+      await look([q('#d-rev'), q('#d-recent')], 1.3, 900);
+      bubble('<b>Owner\'s view, live.</b> Today\'s revenue, visits and lab orders already include her.', q('#d-rev'), 'below');
+      await sleep(2800);
+      clearBubble(); await wide(800);
+    }
+  ];
+
+  async function endCard() {
+    clearOverlays(); document.getElementById('end').classList.add('show');
+    await sleep(3200);
+    if (ONCE !== 'all') document.getElementById('end').classList.remove('show');
+  }
+
+  function enter(i) {
+    S.cur = i; S.elapsed = 0;
+    clearOverlays();
+    document.getElementById('end').classList.remove('show');
+    Object.keys(panels).forEach(function (k) { panels[k].el.innerHTML = panels[k].html; });
+    chaps.forEach(function (c, k) { c.classList.toggle('on', k === i); c.classList.toggle('done', k < i); c.querySelector('u').style.width = k < i ? '100%' : '0'; });
+  }
+
+  async function run(start) {
+    var my = ++S.token, i = start;
+    try {
+      for (;;) {
+        enter(i);
+        if (!S.dry) window.WT_MARKS.push({ ch: i, t: Date.now() / 1000 });
+        await SCRIPTS[i]();
+        chaps[i].classList.add('done'); chaps[i].querySelector('u').style.width = '100%';
+        if (ONCE !== null && ONCE !== 'all') { document.title = 'DONE'; return; }
+        i++;
+        if (i > 3) { window.WT_MARKS.push({ ch: 'end', t: Date.now() / 1000 }); await endCard(); if (ONCE === 'all') { document.title = 'DONE'; return; } i = 0; }
+      }
+    } catch (e) { if (e !== 'cancel') throw e; }
+  }
+
+  // measure each step's length once: the timeline runs instantly with nothing drawn
+  (async function () {
+    S.dry = true;
+    for (var i = 0; i < SCRIPTS.length; i++) { enter(i); await SCRIPTS[i](); DUR[i] = S.elapsed; }
+    S.dry = false;
+    Z = { z: 1, x: 0, y: 0 };
+    cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    window.WT_DUR = DUR.slice();
+    if (params.get('wait')) window.WT_GO = function () { run(START); }; else run(START);
+  })();
+
+  chaps.forEach(function (c) { c.addEventListener('click', function () { setPaused(false); run(+c.dataset.c); }); });
+  var playBtn = document.getElementById('playbtn');
+  function setPaused(p) {
+    S.paused = p; stage.classList.toggle('paused', p);
+    playBtn.querySelector('use').setAttribute('href', p ? '#play' : '#pause');
+    playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause');
+  }
+  playBtn.addEventListener('click', function () { setPaused(!S.paused); });
+  document.getElementById('fs').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  });
+  var autoPaused = false;
+  // the website pauses the player while it is scrolled off screen
+  addEventListener('message', function (e) {
+    if (!e.data || e.data.wt !== 'vis') return;
+    if (!e.data.on && !S.paused) { autoPaused = true; setPaused(true); }
+    else if (e.data.on && autoPaused) { autoPaused = false; setPaused(false); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && !S.paused) { autoPaused = true; setPaused(true); }
+    else if (!document.hidden && autoPaused) { autoPaused = false; setPaused(false); }
+  });
+})();
+</script>
+</body>
+</html>

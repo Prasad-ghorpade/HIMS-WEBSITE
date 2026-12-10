@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trio HIMS — Hospital Information Management System for Indian hospitals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2563eb; --primary-600: #1d4ed8; --primary-50: #eff4ff; --primary-100: #dbe7fe;
+    --heading: #16245c; --ink: #1e293b; --body: #475569; --muted: #64748b;
+    --navy: #0f1d4a; --navy-2: #13286e;
+    --orange: #f59331; --orange-ink: #b45309; --orange-50: #fff5ea;
+    --green: #15803d; --green-50: #ecfdf3;
+    --tint: #f1f5fd; --line: #e3e8f2; --card: #fff;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 17px; line-height: 1.6; color: var(--body); background: #fff; }
+  h1, h2, h3, h4, .lex { font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif; color: var(--heading); letter-spacing: -0.015em; }
+  h1 { line-height: 1.12; text-wrap: balance; } h2 { line-height: 1.2; text-wrap: balance; } h3, h4 { line-height: 1.3; }
+  .dev { font-family: "Noto Sans Devanagari", "Inter", sans-serif; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+  section { padding: 96px 0; }
+  .tint { background: var(--tint); }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 14px; }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
+  .center { text-align: center; }
+  .center .eyebrow { justify-content: center; }
+  h2.sec { font-size: 40px; font-weight: 600; max-width: 760px; }
+  .center h2.sec, .center .intro { margin-inline: auto; }
+  .intro { font-size: 18.5px; max-width: 700px; margin-top: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 10px; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 15.5px; white-space: nowrap; cursor: pointer; transition: background .2s, box-shadow .2s; }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px -10px rgba(37,99,235,.9); }
+  .btn-white { background: #fff; color: var(--heading); }
+  .btn-outline { border: 1.5px solid var(--line); color: var(--heading); background: #fff; }
+  .ico { width: 20px; height: 20px; flex: none; }
+  .ico-sm { width: 16px; height: 16px; flex: none; }
+  .ichip { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-50); color: var(--primary); flex: none; }
+
+  /* ---------- Header ---------- */
+  header { position: relative; z-index: 10; background: #fff; box-shadow: 0 1px 0 var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 78px; }
+  header .logo img { height: 44px; width: auto; }
+  header nav { display: flex; gap: 30px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 500; color: var(--heading); }
+  header nav span { display: inline-flex; align-items: center; gap: 4px; }
+  header .right { display: flex; align-items: center; gap: 22px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 500; color: var(--heading); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; color: #fff; padding: 76px 0 84px; overflow: hidden; background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 45%, #1d4ed8 100%); }
+  .hero::before { content: ""; position: absolute; right: -180px; top: -220px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(96,165,250,.35), transparent 65%); }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 60px; align-items: center; }
+  .hero .eyebrow { color: #93c5fd; }
+  .hero h1 { color: #fff; font-size: 52px; font-weight: 600; margin-bottom: 20px; }
+  .hero h1 em { font-style: normal; color: #fdba74; }
+  .hero p.sub { font-size: 19px; color: #dbe5ff; max-width: 600px; }
+  .hero ul { list-style: none; display: grid; gap: 10px; margin: 24px 0 30px; }
+  .hero ul li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; color: #e7eeff; }
+  .hero ul li svg { color: #86efac; margin-top: 4px; }
+  .trust { display: flex; align-items: center; gap: 18px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.16); }
+  .trust .seal { width: 64px; height: 64px; border-radius: 12px; background: #fff; padding: 5px; flex: none; }
+  .trust b { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; color: #fff; display: block; font-size: 16px; }
+  .trust span { font-size: 15px; color: #b9c8ee; }
+  .trust .sep { width: 1px; height: 44px; background: rgba(255,255,255,.18); }
+
+  .formcard { background: #fff; color: var(--ink); border-radius: 18px; padding: 26px 28px 22px; box-shadow: 0 30px 70px -25px rgba(2,8,40,.7); border-top: 5px solid var(--orange); }
+  .formcard .tag { display: inline-flex; align-items: center; gap: 8px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 12.5px; font-weight: 600; color: var(--green); background: var(--green-50); padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .formcard .tag i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.22); }
+  .formcard h3 { font-size: 23px; font-weight: 600; }
+  .formcard .small { font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .fld { display: grid; gap: 5px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--heading); }
+  .fld.full { grid-column: 1 / -1; }
+  .fld input { font: 400 15.5px "Inter", sans-serif; width: 100%; min-height: 44px; border: 1.5px solid var(--line); border-radius: 9px; padding: 0 12px; color: var(--ink); background: #fbfcfe; }
+  .fld input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-100); background: #fff; }
+  .mob { display: flex; }
+  .mob em { font: 600 15px "Inter", sans-serif; display: grid; place-items: center; padding: 0 10px; border: 1.5px solid var(--line); border-right: 0; border-radius: 9px 0 0 9px; background: var(--tint); color: var(--muted); }
+  .mob input { border-radius: 0 9px 9px 0; }
+  .formcard .q { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; color: var(--heading); font-size: 13px; margin: 16px 0 8px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick label { cursor: pointer; position: relative; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick span { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 14px; font-size: 14.5px; color: var(--heading); transition: background .15s, border-color .15s; }
+  .pick input:checked + span { border-color: var(--primary); background: var(--primary-50); color: var(--primary-600); font-weight: 600; }
+  .pick input:checked + span::before { content: "\2713"; font-weight: 700; }
+  .pick input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .btn-orange { background: #c95a0a; color: #fff; box-shadow: 0 10px 22px -12px rgba(201,90,10,.95); }
+  .btn-orange:hover { background: #b14f08; }
+  .formcard .submit { width: 100%; margin-top: 18px; min-height: 52px; font-size: 16px; border: 0; }
+  .formcard .or { display: flex; gap: 10px; margin-top: 10px; }
+  .formcard .or a { flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border: 1.5px solid var(--line); border-radius: 10px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 14px; font-weight: 500; color: var(--heading); }
+  .formcard .fine { font-size: 13px; color: var(--muted); margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+
+  /* ---------- Built-in strip ---------- */
+  .builtin { padding: 60px 0 64px; overflow: hidden; }
+  .builtin .lbl { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; color: var(--muted); font-size: 15px; }
+  .mq { overflow: hidden; margin-top: 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .builtin .lbl + .mq { margin-top: 26px; }
+  .mq-track { display: flex; gap: var(--gap, 14px); width: max-content; padding: 4px 0; animation: mq-scroll 46s linear infinite; }
+  .mq.rev .mq-track { animation-direction: reverse; animation-duration: 54s; }
+  .mq:hover .mq-track { animation-play-state: paused; }
+  @keyframes mq-scroll { to { transform: translateX(calc(-50% - var(--gap, 14px) / 2)); } }
+  @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } }
+  .tile { --fg: #2563eb; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 14px; background: color-mix(in srgb, var(--fg) 8%, #fff); border: 1px solid color-mix(in srgb, var(--fg) 24%, #fff); white-space: nowrap; }
+  .tile .lg { width: 48px; height: 48px; border-radius: 12px; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--fg) 70%, transparent); }
+  .tile .lg img { max-width: 32px; max-height: 32px; width: auto; height: auto; }
+  .tile .lg.wide img { max-width: 42px; }
+  .tile .lg.ic { background: var(--fg); color: #fff; }
+  .tile .lg.ic svg { width: 24px; height: 24px; }
+  .tile b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; font-size: 14.5px; color: var(--heading); line-height: 1.25; }
+  .tile small { display: block; font-size: 13.5px; font-weight: 600; color: color-mix(in srgb, var(--fg) 72%, #0b1220); line-height: 1.3; }
+
+  /* ---------- Big screen ---------- */
+  .browser { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 40px 80px -40px rgba(15,29,74,.55), 0 0 0 1px rgba(15,29,74,.08); }
+  .browser .bar { height: 40px; background: #f1f4f9; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 16px; }
+  .browser .bar i { width: 11px; height: 11px; border-radius: 50%; background: #f87171; }
+  .browser .bar i:nth-child(2) { background: #fbbf24; } .browser .bar i:nth-child(3) { background: #34d399; }
+  .browser .bar .url { margin-left: 16px; width: 360px; height: 24px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  .screen-wrap { margin-top: 52px; padding: 28px; border-radius: 22px; background: linear-gradient(180deg, #e6eefc, #f4f7fd); }
+  .cta-row { margin-top: 34px; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 17px; }
+  .cta-row b { color: var(--heading); }
+
+  /* ---------- What it does ---------- */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .two.ipd { grid-template-columns: .85fr 1.15fr; }
+  .prose p { margin-top: 16px; font-size: 17.5px; }
+  .prose p b { color: var(--ink); }
+  .illus { position: relative; border-radius: 22px; padding: 44px 40px; background: linear-gradient(160deg, #e9f0ff, #f6f9ff); border: 1px solid #dde6fb; }
+  .pfile { background: #fff; border-radius: 16px; box-shadow: 0 24px 50px -24px rgba(15,29,74,.45); overflow: hidden; }
+  .pfile .top { background: var(--primary); color: #fff; padding: 12px 18px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; }
+  .pfile .who { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-100); color: var(--primary); display: grid; place-items: center; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; }
+  .who b { color: var(--heading); font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; display: block; font-size: 15.5px; }
+  .who span { font-size: 13px; color: var(--muted); }
+  .badge { margin-left: auto; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--green-50); color: var(--green); }
+  .track { display: flex; align-items: center; padding: 18px 18px 6px; }
+  .track .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--green); display: grid; place-items: center; color: var(--green); background: #fff; flex: none; }
+  .track .dot.now { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .track .ln { flex: 1; height: 2px; background: var(--green); }
+  .track-l { display: flex; justify-content: space-between; padding: 0 10px 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .charges { margin: 0 18px 18px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .charges h5 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 13.5px; color: var(--heading); margin-bottom: 6px; }
+  .charges div { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; color: var(--ink); }
+  .charges div span:first-child { display: flex; gap: 8px; align-items: center; }
+  .charges div span:first-child svg { color: var(--green); }
+  .charges .tot { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 9px; font-weight: 700; color: var(--heading); }
+  .illus .chip-f { position: absolute; background: #fff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 16px 30px -16px rgba(15,29,74,.5); display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+  .chip-f b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; color: var(--heading); font-size: 13.5px; }
+  .chip-f span { color: var(--muted); font-size: 12.5px; }
+  .illus .cap { text-align: center; font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  /* ---------- Cards grid ---------- */
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 46px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+  .card h4 { font-size: 18px; font-weight: 500; margin: 16px 0 8px; }
+  .card p { font-size: 15.5px; }
+
+  /* ---------- Feature with numbered points ---------- */
+  .feat-img { margin-top: 46px; }
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
+  .pt { display: flex; gap: 16px; }
+  .num { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; font-size: 15px; flex: none; box-shadow: 0 0 0 5px var(--primary-100); }
+  .pt h4 { font-size: 17.5px; font-weight: 500; margin-bottom: 6px; }
+  .pt p { font-size: 15.5px; }
+  .shot { border-radius: 14px; overflow: hidden; box-shadow: 0 34px 70px -36px rgba(15,29,74,.55), 0 0 0 1px rgba(15,29,74,.08); background: #fff; }
+  .shot img.crop { width: 100%; height: 520px; object-fit: cover; object-position: top left; }
+  .stack { position: relative; padding-bottom: 210px; }
+  .stack .over { position: absolute; right: -40px; bottom: 0; width: 78%; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(15,29,74,.6), 0 0 0 1px rgba(15,29,74,.1); }
+
+  /* ---------- Modules mega card ---------- */
+  .mega { margin-top: 46px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 30px 60px -40px rgba(15,29,74,.4); }
+  .mega .bar { background: var(--navy); color: #fff; padding: 16px 26px; display: flex; align-items: center; gap: 16px; font-size: 15px; }
+  .mega .bar b { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; font-size: 16px; }
+  .mega .bar span { color: #aebde6; }
+  .mega .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .mcol { padding: 24px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .mcol:nth-child(4n) { border-right: 0; }
+  .mcol h5 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--heading); border-left: 3px solid var(--primary); padding-left: 9px; margin-bottom: 14px; }
+  .mcol ul { list-style: none; display: grid; gap: 9px; }
+  .mcol li { display: flex; gap: 10px; align-items: center; font-size: 15.5px; color: var(--ink); }
+  .mcol li svg { color: var(--primary); }
+  .mega .mfoot { padding: 16px 26px; font-size: 15px; background: #fafbff; }
+  .mega .mfoot b { color: var(--heading); }
+
+  /* ---------- Numbers band ---------- */
+  .band { background: linear-gradient(120deg, var(--navy), var(--navy-2)); color: #fff; }
+  .band .eyebrow { color: #93c5fd; }
+  .band h2 { color: #fff; }
+  .band .intro { color: #c7d4f5; }
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 44px; }
+  .stat { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); border-radius: 14px; padding: 24px 14px; text-align: center; }
+  .stat b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-size: 34px; font-weight: 600; color: #fff; line-height: 1.1; }
+  .stat b small { font-size: 18px; color: #fdba74; }
+  .stat span { display: block; margin-top: 8px; font-size: 14.5px; color: #b9c8ee; line-height: 1.4; }
+  .band .note { text-align: center; font-size: 13.5px; color: #8fa3d6; margin-top: 22px; }
+
+  /* ---------- Timeline steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 46px; }
+  .stp .head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .stp .num { width: 40px; height: 40px; font-size: 16px; }
+  .stp .head i { flex: 1; height: 2px; background: #cdd8ef; }
+  .stp:last-child .head i { display: none; }
+  .stp small { font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--primary); }
+  .stp h4 { font-size: 18.5px; font-weight: 500; margin: 4px 0 8px; }
+  .stp p { font-size: 15.5px; }
+
+  /* ---------- Checklist cards ---------- */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 46px; }
+  .ccard { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 26px 28px; }
+  .ccard h4 { display: flex; gap: 12px; align-items: center; font-size: 18px; font-weight: 500; margin-bottom: 14px; }
+  .ccard h4 svg { color: var(--primary); }
+  .ccard ul { list-style: none; display: grid; gap: 10px; }
+  .ccard li { display: flex; gap: 12px; font-size: 15.5px; color: var(--ink); }
+  .ccard li svg { color: var(--primary); margin-top: 3px; }
+
+  /* ---------- Pricing ---------- */
+  .price { display: grid; grid-template-columns: 1.1fr 1fr .9fr; gap: 36px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 36px 40px; background: #fff; box-shadow: 0 30px 60px -45px rgba(15,29,74,.5); }
+  .price h3 { font-size: 28px; font-weight: 600; margin-bottom: 10px; }
+  .factors { display: grid; gap: 10px; }
+  .factor { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 500; color: var(--heading); }
+  .factor svg { color: var(--primary); }
+  .price .act { text-align: center; }
+  .price .act p { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  /* ---------- Stories (placeholders) ---------- */
+  .ph { border: 1.5px dashed #c5d2ec; background: #fbfcff; border-radius: var(--r); padding: 26px; }
+  .ph small { font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--muted); }
+  .ph .lines { margin: 14px 0 20px; display: grid; gap: 9px; }
+  .ph .lines i { display: block; height: 10px; border-radius: 6px; background: #e4eaf6; }
+  .ph .who { display: flex; gap: 12px; align-items: center; padding: 0; border: 0; }
+  .ph .who .avatar { background: #e4eaf6; color: #9aa9c7; }
+  .ph .who b { color: #8a99b8; }
+
+  /* ---------- FAQ ---------- */
+  .faq-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; align-items: start; margin-top: 40px; }
+  .qa { border-top: 1px solid var(--line); padding: 20px 0; }
+  .qa:last-child { border-bottom: 1px solid var(--line); }
+  .qa h4 { font-size: 17.5px; font-weight: 500; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+  .qa h4 svg { color: var(--heading); transition: transform .2s; }
+  .qa.open h4 svg { transform: rotate(180deg); }
+  .qa p { margin-top: 10px; font-size: 16px; max-width: 640px; }
+  .ask { position: sticky; top: 24px; border: 1px solid var(--line); border-radius: 16px; padding: 28px; background: #fff; box-shadow: 0 24px 50px -36px rgba(15,29,74,.5); }
+  .ask h4 { font-size: 21px; font-weight: 600; margin-bottom: 8px; }
+  .ask p { font-size: 15.5px; margin-bottom: 20px; }
+  .ask .btn { width: 100%; }
+  .ask .alt { display: flex; gap: 10px; margin-top: 10px; }
+  .ask .alt .btn { flex: 1; padding: 0 12px; }
+
+  /* ---------- Final CTA ---------- */
+  .final { background: linear-gradient(110deg, var(--navy) 0%, var(--navy-2) 50%, #1d4ed8 100%); color: #fff; padding: 72px 0; }
+  .final .wrap { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .final h2 { color: #fff; font-size: 38px; font-weight: 600; max-width: 560px; }
+  .final p { color: #c7d4f5; margin-top: 12px; font-size: 18px; max-width: 560px; }
+  .final .acts { display: flex; gap: 12px; }
+  .final .btn-ghost { border: 1.5px solid rgba(255,255,255,.4); color: #fff; }
+
+  footer { background: #0b1638; color: #9fb0d8; padding: 56px 0 26px; font-size: 15px; }
+  .foot { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: 40px; }
+  .foot .logo { display: inline-block; background: #fff; border-radius: 10px; padding: 8px 12px; }
+  .foot .logo img { height: 36px; }
+  .foot h5 { font-family: "Plus Jakarta Sans", sans-serif; color: #fff; font-weight: 500; font-size: 15px; margin-bottom: 12px; }
+  .foot ul { list-style: none; display: grid; gap: 8px; }
+  .foot .bottom { grid-column: 1 / -1; border-top: 1px solid #1c2a5a; margin-top: 18px; padding-top: 22px; display: flex; justify-content: space-between; font-size: 13.5px; }
+
+
+
+  /* ---------- Walkthrough ---------- */
+  .watch { background: linear-gradient(180deg, #ffffff 0%, #f1f5fd 100%); padding-bottom: 84px; }
+  .wstage { width: min(1080px, 100% - 48px); margin-top: 40px; }
+  .player { border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 50px 100px -45px rgba(15,29,74,.5), 0 0 0 1px rgba(15,29,74,.08); }
+  .player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #f5f7fb; }
+  .watch .cta-row { margin-top: 40px; }
+
+  /* ---------- Section backgrounds ---------- */
+  .deco { position: relative; overflow: hidden; isolation: isolate; }
+  .deco::before, .deco::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); opacity: .55; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+  .deco::before { width: 520px; height: 520px; left: -180px; top: -160px; background: var(--b1, #c7dbff); }
+  .deco::after { width: 460px; height: 460px; right: -160px; bottom: -180px; background: var(--b2, #ffe2c2); animation-delay: -9s; }
+  @keyframes drift { to { transform: translate(60px, 40px) scale(1.08); } }
+  .bg-sky { background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%); --b1: #d4e3ff; --b2: #e0ecff; }
+  .bg-dots { background-color: #eef3fd; background-image: radial-gradient(rgba(37,99,235,.12) 1.2px, transparent 1.2px); background-size: 22px 22px; --b1: #cfe0ff; --b2: #dcd3ff; }
+  .bg-mint { background: linear-gradient(180deg, #ecfbf5 0%, #ffffff 70%); --b1: #c4f1dd; --b2: #d6ebff; }
+  .bg-grid { background-color: #f1f5fd; background-image: linear-gradient(rgba(37,99,235,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.06) 1px, transparent 1px); background-size: 40px 40px; --b1: #d2e1ff; --b2: #ffe4c8; }
+  .bg-peach { background: linear-gradient(180deg, #fff6ec 0%, #ffffff 75%); --b1: #ffdcb8; --b2: #fde2e8; }
+  .bg-lilac { background: linear-gradient(180deg, #f4f1ff 0%, #eef4ff 100%); --b1: #e0d6ff; --b2: #cde0ff; }
+
+  /* ---------- Client hospitals ---------- */
+  .clients { background: #fff; padding-bottom: 72px; overflow: hidden; }
+  .clients .mq { margin-top: 18px; }
+  .clients .wrap + .mq { margin-top: 44px; }
+  .hosp { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 22px; box-shadow: 0 12px 26px -20px rgba(15,29,74,.5); transition: translate .25s, box-shadow .25s, border-color .25s; }
+  .hosp img { height: 50px; width: auto; }
+  .hosp:hover { translate: 0 -3px; border-color: var(--primary-100); box-shadow: 0 18px 30px -18px rgba(37,99,235,.55); }
+  .ph-note { text-align: center; font-size: 13.5px; color: var(--muted); margin-top: 22px; }
+
+  /* ---------- Screens strip ---------- */
+  .screens { position: relative; overflow: hidden; color: #fff; background: radial-gradient(900px 400px at 15% 0%, rgba(96,165,250,.28), transparent 60%), radial-gradient(800px 380px at 90% 100%, rgba(245,147,49,.18), transparent 60%), linear-gradient(135deg, #0b1638, #13286e); }
+  .screens .eyebrow { color: #93c5fd; } .screens h2 { color: #fff; } .screens .intro { color: #c7d4f5; }
+  .screens .mq { margin: 48px 0 40px; }
+  .mq-track.slow { animation-duration: 70s; }
+  .scr { width: 440px; flex: none; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); transition: translate .3s; }
+  .scr:hover { translate: 0 -6px; }
+  .scr .sbar { height: 26px; background: #eef2f9; display: flex; gap: 6px; align-items: center; padding: 0 12px; }
+  .scr .sbar i { width: 8px; height: 8px; border-radius: 50%; background: #f87171; } .scr .sbar i:nth-child(2) { background: #fbbf24; } .scr .sbar i:nth-child(3) { background: #34d399; }
+  .scr img { width: 100%; height: auto; display: block; }
+  .scr figcaption { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+  .scr figcaption b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; color: var(--heading); font-size: 15.5px; }
+  .scr figcaption span { font-size: 14px; color: var(--muted); }
+
+  /* ---------- Colour accents ---------- */
+  .g3 .card { position: relative; overflow: hidden; }
+  .g3 .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--c, var(--primary)); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+  .g3 .card:hover::before { transform: scaleX(1); }
+  .g3 .card:hover, .ccard:hover, .price:hover { translate: 0 -4px; box-shadow: 0 26px 46px -30px rgba(15,29,74,.45); border-color: color-mix(in srgb, var(--c, var(--primary)) 35%, #fff); }
+  .card, .ccard, .price, .stat, .factor { transition: translate .25s, box-shadow .25s, border-color .25s, background .25s; }
+  .g3 .card .ichip, .ccard h4 svg, .mcol li svg { color: var(--c, var(--primary)); }
+  .g3 .card .ichip { background: color-mix(in srgb, var(--c, var(--primary)) 12%, #fff); }
+  .g3 .card:nth-child(1), .g2 .ccard:nth-child(1), .mcol:nth-child(1) { --c: #2563eb; }
+  .g3 .card:nth-child(2), .g2 .ccard:nth-child(2), .mcol:nth-child(2) { --c: #7c3aed; }
+  .g3 .card:nth-child(3), .g2 .ccard:nth-child(3), .mcol:nth-child(3) { --c: #0d9488; }
+  .g3 .card:nth-child(4), .g2 .ccard:nth-child(4), .mcol:nth-child(4) { --c: #e11d48; }
+  .g3 .card:nth-child(5), .mcol:nth-child(5) { --c: #ea580c; }
+  .g3 .card:nth-child(6), .mcol:nth-child(6) { --c: #0284c7; }
+  .mcol:nth-child(7) { --c: #4f46e5; } .mcol:nth-child(8) { --c: #059669; }
+  .mcol h5 { border-left-color: var(--c, var(--primary)); }
+  .mcol { transition: background .25s; } .mcol:hover { background: color-mix(in srgb, var(--c) 5%, #fff); }
+  .ph { background: rgba(255,255,255,.7); }
+  .stat:hover { background: rgba(255,255,255,.1); border-color: rgba(253,186,116,.5); }
+  .factor:hover { border-color: var(--primary); background: var(--primary-50); }
+  .num { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .price { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #93c5fd, #fdba74) border-box; border: 1.5px solid transparent; }
+
+  /* ---------- Motion ---------- */
+  .btn { position: relative; overflow: hidden; transition: background .2s, box-shadow .2s, translate .2s; }
+  .btn:hover { translate: 0 -2px; }
+  .btn-primary::after, .btn-orange::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: shine 4.5s ease-in-out infinite; }
+  @keyframes shine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+  .hero::before { animation: drift 16s ease-in-out infinite alternate; }
+  .hero h1 em { background: linear-gradient(90deg, #fdba74, #fcd34d, #fdba74); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: glow 6s linear infinite; }
+  @keyframes glow { to { background-position: 200% 0; } }
+  .illus .chip-f { animation: bob 5s ease-in-out infinite; } .illus .chip-f + .pfile ~ .chip-f { animation-delay: -2.5s; }
+  @keyframes bob { 50% { translate: 0 -8px; } }
+  .track .dot.now { animation: ping 2s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(37,99,235,.55); } 100% { box-shadow: 0 0 0 12px rgba(37,99,235,0); } }
+  .final { background-size: 220% 220%; animation: sweep 14s ease-in-out infinite alternate; }
+  @keyframes sweep { to { background-position: 100% 50%; } }
+  .stp .head i { position: relative; overflow: hidden; }
+  .stp .head i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--primary), #93c5fd); transform: scaleX(0); transform-origin: left; transition: transform 1s .3s; }
+  .stp.in .head i::after { transform: scaleX(1); }
+
+  /* scroll reveal (only when JS runs, so content never stays hidden) */
+  .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), translate .25s, box-shadow .25s, border-color .25s, background .25s; }
+  .js .rv.in { opacity: 1; transform: none; }
+  .js .illus .track .dot, .js .illus .track .ln { transform: scale(0); transition: transform .45s cubic-bezier(.3,1.5,.5,1) var(--dd, 0ms); }
+  .js .illus .track .ln { transform: scaleX(0); transform-origin: left; }
+  .js .illus.in .track .dot, .js .illus.in .track .ln { transform: none; }
+  .js .illus .charges > div { opacity: 0; translate: -10px 0; transition: opacity .4s var(--dd, 0ms), translate .4s var(--dd, 0ms); }
+  .js .illus.in .charges > div { opacity: 1; translate: 0 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rv, .js .illus .track .dot, .js .illus .track .ln, .js .illus .charges > div { opacity: 1 !important; transform: none !important; translate: none !important; }
+  }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .wrap { width: calc(100% - 36px); }
+    section { padding: 64px 0; }
+    h2.sec { font-size: 29px; }
+    .intro { font-size: 16.5px; }
+    header .wrap { height: 66px; }
+    header .logo img { height: 34px; }
+    header nav, header .right .login { display: none; }
+    header .right .btn { min-height: 42px; padding: 0 16px; font-size: 14px; }
+    .hero { padding: 48px 0 56px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 34px; }
+    .hero h1 { font-size: 35px; }
+    .hero p.sub { font-size: 17px; }
+    .trust { flex-wrap: wrap; } .trust .sep { display: none; }
+    .formcard { padding: 22px; }
+    .fields { grid-template-columns: 1fr; }
+    .tile .lg { width: 42px; height: 42px; }
+    .mq-track { animation-duration: 34s; }
+    .mq-track.slow { animation-duration: 50s; }
+    .hosp { padding: 10px 14px; } .hosp img { height: 40px; }
+    .deco::before, .deco::after { width: 280px; height: 280px; }
+    .screen-wrap { padding: 10px; border-radius: 14px; margin-top: 34px; }
+    .wstage { width: calc(100% - 24px); margin-top: 28px; }
+    .player { border-radius: 14px; }
+    .browser .bar .url { width: auto; flex: 1; }
+    .cta-row { flex-direction: column; text-align: center; gap: 14px; }
+    .two, .two.ipd, .g2, .faq-grid { grid-template-columns: 1fr; gap: 36px; }
+    .two .illus { order: 2; }
+    .illus { padding: 22px 14px; }
+    .illus .chip-f { display: none; }
+    .g3 { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+    .points { grid-template-columns: 1fr; gap: 22px; }
+    .shot img.crop { height: 340px; }
+    .stack { padding-bottom: 0; }
+    .stack .over { position: relative; right: auto; width: 100%; margin-top: 14px; }
+    .mega .cols { grid-template-columns: 1fr 1fr; }
+    .mcol { padding: 18px 16px; border-right: 1px solid var(--line) !important; }
+    .mcol:nth-child(2n) { border-right: 0 !important; }
+    .mcol li { font-size: 14.5px; }
+    .mega .bar span { display: none; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 28px; }
+    .stp .head i { display: none; }
+    .price { grid-template-columns: 1fr; padding: 26px 22px; gap: 22px; }
+    .ask { position: static; }
+    .final .wrap { flex-direction: column; align-items: flex-start; }
+    .final h2 { font-size: 29px; }
+    .final .acts { flex-direction: column; width: 100%; }
+    .foot { grid-template-columns: 1fr; gap: 26px; }
+    .foot .bottom { flex-direction: column; gap: 6px; }
+  }
+
+  /* ===================== v3 · premium SaaS layer ===================== */
+  :root {
+    --ring: linear-gradient(120deg, #60a5fa, #a78bfa 48%, #fb923c);
+    --edge: #e4e9f4;
+    --heading: #0e1a4a;
+    --sh-1: 0 1px 2px rgba(15,29,74,.05), 0 12px 32px -18px rgba(15,29,74,.3);
+    --sh-2: 0 2px 6px rgba(15,29,74,.05), 0 30px 60px -30px rgba(15,29,74,.42);
+    --sh-3: 0 50px 110px -45px rgba(15,29,74,.62), 0 0 0 1px rgba(15,29,74,.07);
+    --grid: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+    --aurora: radial-gradient(38% 46% at 12% 18%, rgba(59,130,246,.55), transparent 70%), radial-gradient(34% 42% at 88% 10%, rgba(139,92,246,.42), transparent 70%), radial-gradient(30% 38% at 72% 75%, rgba(249,115,22,.28), transparent 70%), radial-gradient(42% 48% at 28% 90%, rgba(14,165,233,.32), transparent 70%);
+  }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { font-size: 16.5px; color: #4a5771; overflow-x: clip; }
+  h1, h2, h3, h4 { letter-spacing: -0.025em; }
+  section { padding: 104px 0; }
+  h2.sec { font-size: 44px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.14; }
+  .intro { font-size: 18px; color: #56637d; }
+  .gt { background: linear-gradient(100deg, #2563eb 0%, #7c3aed 55%, #ea580c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .screens .gt, .band .gt { background-image: linear-gradient(100deg, #93c5fd, #c4b5fd 50%, #fdba74); }
+  @keyframes aurora { to { background-position: 100% 70%; } }
+
+  /* eyebrow = gradient-ring pill */
+  .eyebrow { padding: 7px 15px 7px 11px; border-radius: 999px; font-size: 12px; letter-spacing: .1em; color: #1d4ed8; border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; box-shadow: 0 8px 22px -14px rgba(37,99,235,.75); margin-bottom: 18px; }
+  .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #f97316); box-shadow: 0 0 0 3px rgba(59,130,246,.16); }
+
+  /* buttons */
+  .btn { border-radius: 12px; font-weight: 600; letter-spacing: -0.005em; }
+  .btn-primary { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(29,78,216,.5), 0 14px 30px -14px rgba(37,99,235,.95); }
+  .btn-primary:hover { background: linear-gradient(180deg, #4f8ff7, #1e40af); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 22px 40px -14px rgba(37,99,235,1); }
+  .btn-orange { background: linear-gradient(180deg, #e0701c, #b54b06); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(180,75,6,.5), 0 16px 32px -14px rgba(234,88,12,.95); }
+  .btn-orange:hover { background: linear-gradient(180deg, #e87b26, #a54405); }
+  .btn-white { box-shadow: inset 0 -1px 0 rgba(15,29,74,.08), 0 14px 34px -14px rgba(0,0,0,.55); }
+  .btn-outline { border-color: var(--edge); box-shadow: var(--sh-1); }
+  .btn-outline:hover { border-color: #bfd3fb; }
+  .band .eyebrow, .screens .eyebrow, .price .eyebrow { color: #cfe0ff; background: linear-gradient(rgba(9,18,58,.82), rgba(9,18,58,.82)) padding-box, var(--ring) border-box; box-shadow: 0 0 34px -8px rgba(96,165,250,.65); }
+  .hero .eyebrow { padding: 0; border: 0; background: none; box-shadow: none; color: #93c5fd; font-size: 13px; letter-spacing: .12em; margin-bottom: 14px; }
+  .hero .eyebrow::before { width: 22px; height: 2px; border-radius: 2px; background: currentColor; box-shadow: none; }
+  .hero h1 { letter-spacing: -0.02em; }
+  .btn:focus-visible, a:focus-visible, .pick input:focus-visible + span { outline: 3px solid #93c5fd; outline-offset: 3px; }
+
+  /* glass sticky header */
+  header { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,.8); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); box-shadow: 0 1px 0 rgba(15,29,74,.07), 0 12px 30px -26px rgba(15,29,74,.45); }
+  header .wrap { height: 72px; }
+  header nav { gap: 4px; }
+  header nav span { padding: 8px 13px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
+  header nav span:hover { background: #eef3ff; color: var(--primary); }
+  header .right .btn { min-height: 42px; }
+
+
+  /* browser frame for real screens */
+  .frame { position: relative; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: var(--sh-3); }
+  .frame .bar { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: linear-gradient(#f8fafd, #eef2f9); border-bottom: 1px solid var(--edge); }
+  .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #f87171; flex: none; }
+  .frame .bar i:nth-child(2) { background: #fbbf24; } .frame .bar i:nth-child(3) { background: #34d399; }
+  .frame .bar .url { margin: 0 auto; translate: -24px 0; height: 22px; padding: 0 14px; border-radius: 7px; background: #fff; border: 1px solid var(--edge); font-size: 12px; color: #64748b; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .frame .bar .url svg { width: 12px; height: 12px; color: #16a34a; }
+  .frame img { width: 100%; height: auto; }
+
+
+  /* built-in marquee */
+  .builtin { padding: 58px 0 78px; background: #fff; }
+  .builtin .lbl { display: inline-flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 600; color: #64748b; }
+  .builtin .lbl::before, .builtin .lbl::after { content: ""; width: 56px; height: 1px; background: linear-gradient(90deg, transparent, #c7d2e6); }
+  .builtin .lbl::after { transform: scaleX(-1); }
+  .tile { background: #fff; border: 1px solid color-mix(in srgb, var(--fg) 20%, #e6ebf5); border-radius: 16px; padding: 10px 20px 10px 10px; box-shadow: 0 1px 2px rgba(15,29,74,.04), 0 14px 28px -20px color-mix(in srgb, var(--fg) 80%, transparent); }
+  .tile .lg { background: color-mix(in srgb, var(--fg) 8%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 16%, #fff); }
+  .tile .lg.ic { background: linear-gradient(135deg, color-mix(in srgb, var(--fg) 75%, #fff), var(--fg)); box-shadow: 0 10px 18px -8px var(--fg), inset 0 1px 0 rgba(255,255,255,.35); }
+
+  /* walkthrough player: glass bezel, glow, straightens on scroll */
+  .watch { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #fff 0%, #f1f5ff 55%, #fff 100%); padding-bottom: 100px; }
+  .watch::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 34%; width: 1200px; height: 680px; translate: -50% 0; background: radial-gradient(closest-side, rgba(99,102,241,.22), transparent), radial-gradient(40% 60% at 15% 60%, rgba(59,130,246,.2), transparent 70%), radial-gradient(40% 60% at 88% 50%, rgba(249,115,22,.16), transparent 70%); }
+  .wstage { perspective: 1800px; margin-top: 50px; }
+  .player { position: relative; padding: 10px; border-radius: 28px; overflow: visible; border: 1px solid transparent; background: linear-gradient(rgba(255,255,255,.72), rgba(255,255,255,.72)) padding-box, var(--ring) border-box; box-shadow: 0 70px 130px -60px rgba(37,99,235,.7), 0 30px 60px -40px rgba(15,29,74,.45); transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--p, 1)) * 16deg)) scale(calc(.92 + var(--p, 1) * .08)); will-change: transform; }
+  .player iframe, .player video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 19px; background: #f5f7fb; }
+
+  /* client hospitals */
+  .clients { background: linear-gradient(180deg, #fff, #f7f9ff); }
+  .hosp { border-radius: 18px; border-color: #e8edf6; box-shadow: 0 1px 2px rgba(15,29,74,.04), 0 16px 32px -24px rgba(15,29,74,.5); }
+
+  /* patient-file illustration */
+  .illus { border: 1px solid #dfe7fb; border-radius: 28px; isolation: isolate; perspective: 1500px; background: radial-gradient(70% 60% at 0% 0%, #d6e4ff, transparent 60%), radial-gradient(60% 60% at 100% 100%, #ece3ff, transparent 60%), #f7f9ff; box-shadow: inset 0 1px 0 #fff, var(--sh-2); }
+  .illus::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-image: linear-gradient(rgba(37,99,235,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.07) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+  .pfile { border-radius: 18px; transform: rotateY(-7deg) rotateX(3deg); transition: transform .9s cubic-bezier(.2,.7,.2,1); box-shadow: 0 40px 80px -36px rgba(15,29,74,.55), 0 0 0 1px rgba(15,29,74,.06); }
+  .illus:hover .pfile { transform: none; }
+  .pfile .top { background: linear-gradient(100deg, #1d4ed8, #4f46e5); }
+  .illus .chip-f { z-index: 2; border-radius: 14px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid #fff; box-shadow: 0 26px 50px -22px rgba(15,29,74,.55); }
+
+  /* cards: depth, gradient icon, corner glow, pointer light */
+  .g3 .card { border-radius: 22px; padding: 28px; border-color: var(--edge); isolation: isolate; box-shadow: var(--sh-1); background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--c, #2563eb) 10%, transparent), transparent 45%), linear-gradient(180deg, #fff, #fbfcff); }
+  .g3 .card::after { content: ""; position: absolute; z-index: -1; width: 240px; height: 240px; right: -90px; top: -90px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c, #2563eb) 16%, transparent), transparent); }
+  .g3 .card .ichip { width: 50px; height: 50px; border-radius: 15px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--c, #2563eb) 75%, #fff), var(--c, #2563eb)); box-shadow: 0 12px 22px -10px var(--c, #2563eb), inset 0 1px 0 rgba(255,255,255,.35); }
+  .g3 .card .ichip .ico { width: 24px; height: 24px; }
+  .g3 .card h4 { font-size: 19px; font-weight: 700; margin: 18px 0 8px; }
+  .g3.bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bento .card.wide { grid-column: span 2; }
+  .bento .card.media { padding-right: 47%; min-height: 260px; }
+  .bento .card .cimg { position: absolute; right: -36px; bottom: -44px; width: 50%; border-radius: 14px; overflow: hidden; box-shadow: var(--sh-2), 0 0 0 1px rgba(15,29,74,.08); transform: rotate(-4deg); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .bento .card:hover .cimg { transform: rotate(-2deg) translate(-8px, -8px); }
+  .bento .card .cimg img { width: 100%; height: 230px; object-fit: cover; object-position: top left; }
+  .mig { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+  .mig span { padding: 5px 12px; border-radius: 999px; background: #f4f6fa; border: 1px dashed #cbd5e1; font-size: 13.5px; color: #64748b; text-decoration: line-through; text-decoration-color: rgba(100,116,139,.55); }
+  .mig svg { color: var(--c, #2563eb); }
+  .mig b { padding: 6px 14px; border-radius: 999px; color: #fff; font-family: "Plus Jakarta Sans", sans-serif; font-size: 13.5px; background: linear-gradient(135deg, #3b82f6, #7c3aed); box-shadow: 0 10px 20px -10px #7c3aed; }
+
+  /* split rows with a tilted real screen bleeding off the page edge */
+  .split { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 64px; align-items: center; }
+  .split.rev { grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); }
+  .split .points { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+  .split .pt { padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.72); border: 1px solid var(--edge); box-shadow: 0 1px 2px rgba(15,29,74,.04); transition: background .25s, box-shadow .25s, translate .25s; }
+  .split .pt:hover { background: #fff; box-shadow: var(--sh-1); translate: 4px 0; }
+  .visual { position: relative; perspective: 1800px; isolation: isolate; }
+  .visual::before { content: ""; position: absolute; inset: 8% 4% -4% 8%; z-index: -1; border-radius: 40px; background: radial-gradient(closest-side, color-mix(in srgb, var(--vc, #3b82f6) 40%, transparent), transparent); filter: blur(30px); }
+  .visual .frame { transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+  .visual .frame { transform-origin: 100% 50%; transform: rotateY(6deg) rotateX(2deg); }
+  .visual:hover .frame { transform: none; }
+
+  /* IPD stack */
+  .stack { perspective: 1800px; }
+  .stack .shot { border-radius: 18px; transform-origin: 0 50%; transform: rotateY(-8deg) rotateX(2deg); transition: transform 1s cubic-bezier(.2,.7,.2,1); box-shadow: var(--sh-3); }
+  .stack:hover .shot { transform: none; }
+  .stack .over { padding: 8px; border-radius: 20px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid #fff; animation: bob 7s ease-in-out infinite; }
+  .stack .over img { border-radius: 13px; }
+
+  /* modules mega card */
+  .mega { border-radius: 26px; border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(140deg, #bfdbfe, #ddd6fe 50%, #fed7aa) border-box; box-shadow: var(--sh-3); }
+  .mega .bar { padding: 18px 28px; background: radial-gradient(60% 220% at 0% 50%, rgba(59,130,246,.5), transparent 70%), radial-gradient(40% 220% at 100% 50%, rgba(249,115,22,.32), transparent 70%), linear-gradient(100deg, #081340, #13286e); }
+  .mcol, .mcol:hover { background: radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--c) 10%, transparent), transparent 50%); }
+  .mcol:hover { background-color: color-mix(in srgb, var(--c) 4%, #fff); }
+  .mcol h5 { border-left: 0; padding-left: 0; display: flex; align-items: center; gap: 9px; }
+  .mcol h5::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 15%, transparent); }
+  .mcol li { gap: 11px; }
+  .mcol li svg { width: 28px; height: 28px; padding: 6px; border-radius: 9px; background: color-mix(in srgb, var(--c) 11%, #fff); }
+
+  /* dark sections: aurora + grid */
+  .screens, .band { position: relative; overflow: hidden; isolation: isolate; background: #050c27; }
+  .screens::before, .band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--aurora); background-size: 135% 135%; background-repeat: no-repeat; animation: aurora 22s ease-in-out infinite alternate; }
+  .screens::after, .band::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grid); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 40%, #000 20%, transparent 78%); mask-image: radial-gradient(ellipse 80% 65% at 50% 40%, #000 20%, transparent 78%); }
+  .screens .mq-track { align-items: flex-start; padding-bottom: 44px; }
+  .scr { width: 460px; padding: 8px; border-radius: 20px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 40px 80px -40px rgba(0,0,0,.85); transition: translate .3s, border-color .3s, box-shadow .3s; }
+  .scr:hover { border-color: rgba(147,197,253,.55); box-shadow: 0 40px 80px -40px rgba(0,0,0,.85), 0 0 44px -10px rgba(96,165,250,.6); }
+  .scr .sbar { display: none; }
+  .scr img { border-radius: 13px; height: auto; }
+  .scr figcaption { border-top: 0; padding: 14px 10px 8px; }
+  .scr figcaption b { color: #fff; }
+  .scr figcaption span { color: #9fb2e0; }
+  .stat { border-radius: 20px; padding: 28px 14px; background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02)); border-color: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+  .stat b { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(180deg, #fff 35%, #a5c4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* go-live steps as cards with ghost numbers */
+  .steps { gap: 18px; counter-reset: st; }
+  .stp { position: relative; overflow: hidden; counter-increment: st; padding: 26px 24px 28px; border-radius: 22px; border: 1px solid var(--edge); box-shadow: var(--sh-1); background: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), rgba(37,99,235,.09), transparent 45%), #fff; transition: translate .25s, box-shadow .25s; }
+  .stp:hover { translate: 0 -4px; box-shadow: var(--sh-2); }
+  .stp::before { content: "0" counter(st); position: absolute; right: 18px; top: 8px; font: 800 72px/1 "Plus Jakarta Sans", sans-serif; color: transparent; -webkit-text-stroke: 1.5px #d8e3fa; pointer-events: none; }
+  .stp .num { width: 46px; height: 46px; border-radius: 14px; font-size: 17px; box-shadow: 0 10px 20px -8px rgba(37,99,235,.85), inset 0 1px 0 rgba(255,255,255,.3); }
+  .stp .head i { background: #e3eaf8; border-radius: 2px; }
+  .stp h4 { font-weight: 700; }
+
+  /* security & support cards */
+  .ccard { position: relative; border-radius: 22px; padding: 28px 30px; border-color: var(--edge); box-shadow: var(--sh-1); background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--c, #2563eb) 9%, transparent), transparent 45%), linear-gradient(180deg, #fff, #fbfcff); }
+  .ccard h4 { font-size: 19px; font-weight: 700; gap: 14px; margin-bottom: 18px; }
+  .ccard h4 svg { width: 46px; height: 46px; padding: 11px; border-radius: 14px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--c, #2563eb) 75%, #fff), var(--c, #2563eb)); box-shadow: 0 12px 22px -10px var(--c, #2563eb), inset 0 1px 0 rgba(255,255,255,.35); }
+  .ccard li svg { width: 20px; height: 20px; padding: 3px; margin-top: 2px; border-radius: 50%; color: var(--c, #2563eb); background: color-mix(in srgb, var(--c, #2563eb) 12%, #fff); }
+
+  /* pricing: dark premium card */
+  .price { position: relative; overflow: hidden; isolation: isolate; border-radius: 30px; padding: 48px 52px; color: #c3d0f0; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(60% 90% at 0% 0%, rgba(59,130,246,.42), transparent 60%), radial-gradient(50% 80% at 100% 100%, rgba(249,115,22,.3), transparent 60%), linear-gradient(120deg, #081340, #142a73); box-shadow: 0 50px 100px -45px rgba(20,42,115,.8); }
+  .price::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grid); background-size: 44px 44px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .price:hover { border-color: rgba(255,255,255,.2); box-shadow: 0 60px 110px -45px rgba(20,42,115,.9); }
+  .price h3 { color: #fff; font-size: 30px; font-weight: 800; }
+  .factor { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: #fff; border-radius: 12px; }
+  .factor svg { color: #93c5fd; }
+  .factor:hover { background: rgba(255,255,255,.12); border-color: rgba(147,197,253,.6); }
+  .price .act p { color: #a9b8e0; }
+
+  /* reviews slots, FAQ */
+  .ph { border-radius: 22px; background: rgba(255,255,255,.78); }
+  #faq { background: linear-gradient(180deg, #fff, #f5f8ff); }
+  .qa { border: 1px solid var(--edge); border-radius: 16px; padding: 18px 22px; margin-bottom: 10px; background: #fff; box-shadow: 0 1px 2px rgba(15,29,74,.04); transition: border-color .25s, box-shadow .25s; }
+  .qa:last-child { border-bottom: 1px solid var(--edge); }
+  .qa:hover { border-color: #c9d8fb; }
+  .qa.open { border-color: #bcd0fb; box-shadow: 0 18px 40px -26px rgba(37,99,235,.55); }
+  .qa h4 svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; flex: none; background: #eef3ff; color: var(--primary); }
+  .qa.open h4 svg { background: var(--primary); color: #fff; }
+  .ask { top: 96px; border-radius: 24px; border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; box-shadow: 0 40px 80px -40px rgba(37,99,235,.55); }
+
+  /* final CTA as a floating card */
+  .final { background: linear-gradient(180deg, #f5f8ff, #fff); padding: 30px 0 104px; animation: none; }
+  .final .wrap { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px; padding: 64px; background: radial-gradient(50% 120% at 0% 0%, rgba(96,165,250,.55), transparent 60%), radial-gradient(45% 110% at 100% 100%, rgba(249,115,22,.42), transparent 60%), linear-gradient(115deg, #0a1748, #1d4ed8); box-shadow: 0 60px 120px -50px rgba(29,78,216,.75); }
+  .final .wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grid); background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse 70% 90% at 70% 50%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 70% 50%, #000 20%, transparent 75%); }
+  .final .wrap::after { content: ""; position: absolute; z-index: -1; width: 420px; height: 420px; right: -120px; top: -170px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 0 0 44px rgba(255,255,255,.035), 0 0 0 88px rgba(255,255,255,.025); }
+  .final h2 { font-size: 40px; font-weight: 800; letter-spacing: -0.035em; }
+  footer { position: relative; background: #050b24; }
+  footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, #3b82f6 30%, #f97316 70%, transparent); }
+
+  /* ---------- tablets ---------- */
+  @media (max-width: 1080px) {
+    .g3.bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split, .split.rev { grid-template-columns: 1fr; gap: 44px; }
+    .split.rev .visual { order: 2; }
+    .visual .frame { transform: none; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .mega .cols { grid-template-columns: repeat(2, 1fr); }
+    .mcol:nth-child(4n) { border-right: 1px solid var(--line); }
+    .mcol:nth-child(2n) { border-right: 0; }
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    section { padding: 68px 0; }
+    h2.sec { font-size: 30px; }
+    .intro { font-size: 16.5px; }
+    header .wrap { height: 64px; }
+    .frame .bar { height: 26px; } .frame .bar .url { display: none; }
+    .builtin { padding: 40px 0 56px; }
+    .wstage { margin-top: 30px; }
+    .player { padding: 6px; border-radius: 18px; }
+    .player iframe, .player video { border-radius: 13px; }
+    .g3.bento { grid-template-columns: 1fr; }
+    .bento .card.wide { grid-column: auto; }
+    .bento .card.media { padding-right: 28px; min-height: 0; }
+    .bento .card .cimg { position: relative; right: auto; bottom: auto; width: auto; margin: 20px -10px -46px 0; }
+    .bento .card .cimg img { height: 170px; }
+    .visual .frame img { height: 300px; }
+    .stack .shot { transform: none; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .stp::before { font-size: 56px; }
+    .price { padding: 30px 22px; border-radius: 24px; }
+    .ask { top: auto; }
+    .final { padding: 10px 0 68px; }
+    .final .wrap { width: calc(100% - 24px); padding: 40px 24px; border-radius: 24px; }
+    .final h2 { font-size: 29px; }
+  }
+
+  /* showcase: copy on top, the real screen at near full width below it */
+  .showcase .head { max-width: 800px; margin: 0 auto; text-align: center; }
+  .showcase .head .intro { margin-left: auto; margin-right: auto; }
+  .showcase .visual { --sw: min(1000px, 100vw - 64px); width: var(--sw); margin: 46px 0 0 calc((100% - var(--sw)) / 2); }
+  .showcase .visual .frame { transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--p, 1)) * 12deg)); }
+  .showcase .visual:hover .frame { transform: none; }
+  .showcase .visual .frame img { width: 100%; height: auto; display: block; }
+  .showcase .points { margin-top: 40px; }
+  .showcase .pt { padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.72); border: 1px solid var(--edge); box-shadow: 0 1px 2px rgba(15,29,74,.04); }
+  @media (max-width: 900px) { .showcase .points { grid-template-columns: 1fr; gap: 12px; } }
+  @media (max-width: 700px) { .showcase .visual .frame { overflow-x: auto; transform: none; } .showcase .visual .frame img { width: 760px; max-width: none; } }
+
+
+  /* screens strip: level cards, same height, each as wide as its screen (no crop) */
+  .screens .scr { width: auto; }
+  .screens .scr img { height: 300px; width: auto; max-width: none; }
+  @media (max-width: 700px) { .screens .scr img { height: 190px; } }
+
+  /* screens carousel: details on the left, one screen at a time on the right; auto-advances and loops */
+  .car { --dur: 2250ms; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 720px); justify-content: center; align-items: center; gap: 56px; margin-top: 48px; padding-bottom: 76px; }
+  .car .frame { box-shadow: 0 50px 100px -50px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.12); }
+  .car-view { overflow: hidden; background: #f5f7fb; }
+  .car-track { display: flex; transition: transform .75s cubic-bezier(.65,0,.35,1); will-change: transform; }
+  .car-slide { flex: 0 0 100%; margin: 0; aspect-ratio: 1.85; position: relative; min-height: 0; }
+  .car-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .car-info { color: #c7d4f5; }
+  .car-count { font-family: "Plus Jakarta Sans", sans-serif; font-size: 14px; letter-spacing: .08em; color: #8fa3d6; }
+  .car-count b { color: #93c5fd; font-size: 22px; font-weight: 700; }
+  .car-title { font-family: "Plus Jakarta Sans", sans-serif; font-size: 30px; font-weight: 700; color: #fff; margin: 10px 0 8px; letter-spacing: -.01em; }
+  .car-desc { font-size: 16.5px; color: #c7d4f5; margin: 0; }
+  .car-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+  .car-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; color: #dbe5ff; line-height: 1.45; }
+  .car-list li svg { flex: none; margin-top: 2px; width: 22px; height: 22px; padding: 4px; border-radius: 50%; color: #86efac; background: rgba(34,197,94,.16); }
+  .car-info.swap .car-title, .car-info.swap .car-desc, .car-info.swap .car-list { animation: carIn .5s ease both; }
+  .car-info.swap .car-list { animation-delay: .08s; }
+  @keyframes carIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .car-ctrl { display: flex; align-items: center; gap: 10px; margin-top: 30px; }
+  .car-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; cursor: pointer; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); transition: background .25s, border-color .25s; }
+  .car-btn:hover { background: rgba(255,255,255,.16); border-color: rgba(147,197,253,.6); }
+  .car-btn:focus-visible, .car-dots button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+  .car-dots { display: flex; gap: 7px; margin-left: 10px; }
+  .car-dots button { position: relative; width: 9px; height: 9px; padding: 0; border-radius: 999px; border: 0; cursor: pointer; background: rgba(255,255,255,.28); overflow: hidden; transition: width .35s; }
+  .car-dots button.on { width: 34px; }
+  .car-dots button.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #93c5fd; transform-origin: left; transform: scaleX(1); }
+  .car-dots button.on.run::after { animation: carFill var(--dur) linear forwards; }
+  .car.paused .car-dots button.on::after { animation-play-state: paused; }
+  @keyframes carFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (max-width: 980px) { .car { grid-template-columns: minmax(0, 720px); gap: 28px; } .car .frame { order: -1; } .car-title { font-size: 24px; } }
+  @media (prefers-reduced-motion: reduce) { .car-track { transition: none; } .car-info.swap .car-title, .car-info.swap .car-desc, .car-info.swap .car-list { animation: none; } }
+
+  /* screens section v2: light backdrop, heading beside the carousel so the whole section fits one screen */
+  .screens { padding: 56px 0 60px; color: var(--text); background: linear-gradient(180deg, #f3f7ff 0%, #eaf0ff 100%); }
+  .screens::before { animation: none; background: radial-gradient(640px 420px at 72% 52%, rgba(59,130,246,.22), transparent 70%), radial-gradient(520px 380px at 12% 25%, rgba(124,58,237,.12), transparent 70%), radial-gradient(420px 300px at 95% 100%, rgba(249,115,22,.10), transparent 70%); }
+  .screens::after { background-image: radial-gradient(rgba(15,29,74,.10) 1px, transparent 1px); background-size: 22px 22px; }
+  .screens .eyebrow { color: #1d4ed8; background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; box-shadow: 0 8px 22px -14px rgba(37,99,235,.75); }
+  .screens h2 { color: var(--heading); }
+  .screens .gt { background-image: linear-gradient(100deg, #2563eb, #7c3aed 55%, #ea580c); }
+  .car { margin-top: 0; padding-bottom: 0; grid-template-columns: minmax(0, 420px) minmax(0, 720px); gap: 56px; }
+  .car .frame { width: min(100%, (100svh - 190px) * 1.75); justify-self: end; box-shadow: 0 44px 90px -44px rgba(15,29,74,.55), 0 0 0 1px rgba(15,29,74,.08); }
+  .car-info h2.sec { font-size: clamp(28px, 2.5vw, 36px); line-height: 1.15; margin: 0; }
+  .car-info .intro { font-size: 16px; margin-top: 10px; color: #56637d; }
+  .car-sep { height: 1px; background: linear-gradient(90deg, #c9d6f3, transparent); margin: 20px 0 18px; }
+  .car-count { color: #7a8aa8; } .car-count b { color: #2563eb; font-size: 20px; }
+  .car-title { color: var(--heading); font-size: 24px; margin: 6px 0 4px; }
+  .car-desc { color: #56637d; font-size: 15.5px; }
+  .car-list { margin-top: 14px; gap: 8px; }
+  .car-list li { color: #334155; font-size: 15px; }
+  .car-list li svg { color: #16a34a; background: #dcfce7; }
+  .car-ctrl { margin-top: 20px; }
+  .car-btn { color: #1e293b; background: #fff; border-color: #d6e0f3; box-shadow: 0 6px 16px -10px rgba(15,29,74,.35); }
+  .car-btn:hover { background: #fff; border-color: #93c5fd; color: #2563eb; }
+  .car-btn:focus-visible, .car-dots button:focus-visible { outline-color: #2563eb; }
+  .car-dots button { background: #c9d4ea; }
+  .car-dots button.on::after { background: #2563eb; }
+  @media (max-width: 980px) { .car { grid-template-columns: minmax(0, 720px); gap: 28px; } .car .frame { order: 0; width: 100%; justify-self: stretch; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
+    <symbol id="i-hosp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v4M14 14h-4M14 18h-4M14 8h-4M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+    <symbol id="i-steth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V2M8.5 2h7M7 16h10"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/></symbol>
+    <symbol id="i-bill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-3M11 16V8M15 16v-5M19 16V5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h3M15 13h3M6 16c.6-1.2 1.7-2 3-2s2.4.8 3 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+    <symbol id="i-baby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24" fill="currentColor"><path d="M9.6 6C6.5 7.4 4.5 10.2 4.5 13.6c0 2.6 1.6 4.4 3.7 4.4 1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3-2.9-3-.3 0-.6 0-.8.1.4-1.8 1.9-3.5 3.6-4.4L9.6 6zm9 0c-3.1 1.4-5.1 4.2-5.1 7.6 0 2.6 1.6 4.4 3.7 4.4 1.9 0 3.3-1.4 3.3-3.2 0-1.8-1.3-3-2.9-3-.3 0-.6 0-.8.1.4-1.8 1.9-3.5 3.6-4.4L18.6 6z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></a>
+    <nav>
+      <span>Modules <svg class="ico-sm"><use href="#i-down"/></svg></span>
+      <span>Who it's for <svg class="ico-sm"><use href="#i-down"/></svg></span>
+      <span>ABDM</span>
+      <span>Pricing</span>
+      <span>FAQ</span>
+      <span>Contact</span>
+    </nav>
+    <div class="right">
+      <a class="login" href="#">Login</a>
+      <a class="btn btn-primary" href="#demo">Get a free demo</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Trio HIMS · Made for Indian hospitals</div>
+      <h1>One hospital software, <em>one patient file</em>, every department</h1>
+      <p class="sub">Front desk, OPD, wards, OT, lab, radiology, pharmacy and accounts work on the same record. What the doctor orders reaches the patient's bill, and the day's collection is ready before you leave.</p>
+      <ul>
+        <li><svg class="ico"><use href="#i-check"/></svg>OPD, IPD, billing, pharmacy, lab and cashless claims in one system</li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span>Screens in English, <span class="dev">हिंदी</span> and <span class="dev">मराठी</span> — works on phones too</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg>You decide who can see and change what, per report and per action</li>
+      </ul>
+      <div class="trust">
+        <img class="seal" src="img/abdm-integrated.jpg" alt="ABDM integrated">
+        <div><b>ABDM M1, M2 and M3 integrated</b><span>ABHA create, verify and link at registration</span></div>
+        <div class="sep"></div>
+        <div><b>Made in Pune</b><span>By Landmark TechEdge, since 2013</span></div>
+      </div>
+    </div>
+
+    <form class="formcard" id="demo-top" onsubmit="return false">
+      <span class="tag"><i></i>Free demo · Monday to Saturday</span>
+      <h3>See Trio HIMS on your own workflow</h3>
+      <p class="small">Leave your details. We call back to fix a time that suits your team.</p>
+      <div class="fields">
+        <label class="fld">Your name<input type="text" placeholder="Full name" autocomplete="name"></label>
+        <label class="fld">Mobile<span class="mob"><em>+91</em><input type="tel" inputmode="numeric" placeholder="10-digit number" autocomplete="tel-national"></span></label>
+        <label class="fld full">Hospital and city<input type="text" placeholder="Hospital name, city"></label>
+      </div>
+      <div class="q">What should we show you?</div>
+      <div class="pick">
+        <label><input type="checkbox" checked><span>OPD</span></label>
+        <label><input type="checkbox" checked><span>Billing</span></label>
+        <label><input type="checkbox"><span>IPD &amp; beds</span></label>
+        <label><input type="checkbox"><span>Pharmacy</span></label>
+        <label><input type="checkbox"><span>Lab</span></label>
+        <label><input type="checkbox"><span>ABDM</span></label>
+      </div>
+      <button class="btn btn-orange submit" type="submit">Request a call back<svg class="ico-sm"><use href="#i-arrow"/></svg></button>
+      <div class="or">
+        <a href="#"><svg class="ico-sm" style="color:var(--primary)"><use href="#i-phone"/></svg>+91 8899 077 077</a>
+        <a href="#"><svg class="ico-sm" style="color:#16a34a"><use href="#i-wa"/></svg>WhatsApp us</a>
+      </div>
+      <p class="fine"><svg class="ico-sm"><use href="#i-lock"/></svg>We use your number only to fix the demo.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= BUILT IN ================= -->
+<section class="builtin">
+  <div class="wrap center"><div class="lbl">Built into every Trio HIMS hospital</div></div>
+  <div class="mq"><div class="mq-track">
+      <div class="tile" style="--fg:#f97316"><span class="lg"><img src="img/logos/abdm.png" alt="ABDM"></span><div><b>ABDM integrated</b><small>M1 · M2 · M3</small></div></div>
+      <div class="tile" style="--fg:#2563eb"><span class="lg wide"><img src="img/logos/abha-card.svg" alt="ABHA card"></span><div><b>ABHA</b><small>create · verify · link</small></div></div>
+      <div class="tile" style="--fg:#107c41"><span class="lg"><img src="img/logos/excel.svg" alt="Excel"></span><div><b>Excel export</b><small>on every report</small></div></div>
+      <div class="tile" style="--fg:#dc2626"><span class="lg"><img src="img/logos/pdf.svg" alt="PDF"></span><div><b>PDF prints</b><small>bills, Rx, lab reports</small></div></div>
+      <div class="tile" style="--fg:#1a73e8"><span class="lg"><img src="img/logos/chrome.svg" alt="Chrome"></span><div><b>Runs in the browser</b><small>nothing to install</small></div></div>
+      <div class="tile" style="--fg:#16a34a"><span class="lg"><img src="img/logos/android.svg" alt="Android"></span><div><b>Android phones</b><small>install like an app</small></div></div>
+      <div class="tile" style="--fg:#475569"><span class="lg"><img src="img/logos/apple.svg" alt="Apple"></span><div><b>iPhone &amp; iPad</b><small>add to home screen</small></div></div>
+      <!-- copy for a seamless loop -->
+      <div class="tile" aria-hidden="true" style="--fg:#f97316"><span class="lg"><img src="img/logos/abdm.png" alt="" data-alt="ABDM"></span><div><b>ABDM integrated</b><small>M1 · M2 · M3</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#2563eb"><span class="lg wide"><img src="img/logos/abha-card.svg" alt="" data-alt="ABHA card"></span><div><b>ABHA</b><small>create · verify · link</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#107c41"><span class="lg"><img src="img/logos/excel.svg" alt="" data-alt="Excel"></span><div><b>Excel export</b><small>on every report</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#dc2626"><span class="lg"><img src="img/logos/pdf.svg" alt="" data-alt="PDF"></span><div><b>PDF prints</b><small>bills, Rx, lab reports</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#1a73e8"><span class="lg"><img src="img/logos/chrome.svg" alt="" data-alt="Chrome"></span><div><b>Runs in the browser</b><small>nothing to install</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#16a34a"><span class="lg"><img src="img/logos/android.svg" alt="" data-alt="Android"></span><div><b>Android phones</b><small>install like an app</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#475569"><span class="lg"><img src="img/logos/apple.svg" alt="" data-alt="Apple"></span><div><b>iPhone &amp; iPad</b><small>add to home screen</small></div></div>
+  </div></div>
+  <div class="mq rev"><div class="mq-track">
+      <div class="tile" style="--fg:#7c3aed"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Role-based access</b><small>per report &amp; action</small></div></div>
+      <div class="tile" style="--fg:#0d9488"><span class="lg ic"><svg><use href="#i-history"/></svg></span><div><b>Audit logs</b><small>who changed what</small></div></div>
+      <div class="tile" style="--fg:#db2777"><span class="lg ic"><svg><use href="#i-lang"/></svg></span><div><b>English · <span class="dev">हिंदी</span> · <span class="dev">मराठी</span></b><small>screen languages</small></div></div>
+      <div class="tile" style="--fg:#4f46e5"><span class="lg ic"><svg><use href="#i-network"/></svg></span><div><b>Multi-hospital</b><small>one login, many branches</small></div></div>
+      <div class="tile" style="--fg:#059669"><span class="lg ic"><svg><use href="#i-file"/></svg></span><div><b>ICD-10 codes</b><small>WHO list built in</small></div></div>
+      <div class="tile" style="--fg:#ea580c"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Cashless &amp; TPA</b><small>pre-auth to settlement</small></div></div>
+      <div class="tile" style="--fg:#0284c7"><span class="lg ic"><svg><use href="#i-receipt"/></svg></span><div><b>CGHS claims</b><small>tracked till paid</small></div></div>
+      <div class="tile" style="--fg:#e11d48"><span class="lg ic"><svg><use href="#i-bed"/></svg></span><div><b>Live bed map</b><small>every ward</small></div></div>
+      <div class="tile" style="--fg:#ca8a04"><span class="lg ic"><svg><use href="#i-lock"/></svg></span><div><b>Final bill lock</b><small>after discharge</small></div></div>
+      <!-- copy for a seamless loop -->
+      <div class="tile" aria-hidden="true" style="--fg:#7c3aed"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Role-based access</b><small>per report &amp; action</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#0d9488"><span class="lg ic"><svg><use href="#i-history"/></svg></span><div><b>Audit logs</b><small>who changed what</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#db2777"><span class="lg ic"><svg><use href="#i-lang"/></svg></span><div><b>English · <span class="dev">हिंदी</span> · <span class="dev">मराठी</span></b><small>screen languages</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#4f46e5"><span class="lg ic"><svg><use href="#i-network"/></svg></span><div><b>Multi-hospital</b><small>one login, many branches</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#059669"><span class="lg ic"><svg><use href="#i-file"/></svg></span><div><b>ICD-10 codes</b><small>WHO list built in</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#ea580c"><span class="lg ic"><svg><use href="#i-shield"/></svg></span><div><b>Cashless &amp; TPA</b><small>pre-auth to settlement</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#0284c7"><span class="lg ic"><svg><use href="#i-receipt"/></svg></span><div><b>CGHS claims</b><small>tracked till paid</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#e11d48"><span class="lg ic"><svg><use href="#i-bed"/></svg></span><div><b>Live bed map</b><small>every ward</small></div></div>
+      <div class="tile" aria-hidden="true" style="--fg:#ca8a04"><span class="lg ic"><svg><use href="#i-lock"/></svg></span><div><b>Final bill lock</b><small>after discharge</small></div></div>
+  </div></div>
+</section>
+
+<!-- ================= WALKTHROUGH ================= -->
+<section class="watch" id="walkthrough">
+  <div class="wrap center">
+    <div class="eyebrow">Watch it work</div>
+    <h2 class="sec">One patient, <span class="gt">from the front desk to the receipt</span></h2>
+    <p class="intro">Registration, OPD visit, consultation and payment, the way your staff will do it in Trio HIMS. About a minute, with a sample patient.</p>
+  </div>
+  <div class="wrap wstage">
+    <div class="player" data-tilt><video id="wt-video" src="video/trio-hims-walkthrough.mp4" muted playsinline loop controls preload="metadata" aria-label="Trio HIMS walkthrough in the real app: register, OPD visit, EMR and prescription, bill and payment"></video></div>
+  </div>
+  <div class="wrap"><div class="cta-row"><span><b>Your departments, your tariffs, your bill formats.</b> We set the demo up the way your hospital runs.</span><a class="btn btn-primary" href="#demo">Get a free demo</a></div></div>
+</section>
+
+<!-- ================= CLIENT HOSPITALS (placeholders) ================= -->
+<section class="clients">
+  <div class="wrap center">
+    <div class="eyebrow">Our hospitals</div>
+    <h2 class="sec">Hospitals that run their day on <span class="gt">Trio HIMS</span></h2>
+    <p class="intro">Multi-speciality hospitals, nursing homes and dialysis centres across Maharashtra.</p>
+  </div>
+  <div class="mq" style="--gap:18px"><div class="mq-track">
+      <div class="hosp"><img src="img/hospital-placeholder-1.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-2.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-3.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-4.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-5.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-6.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-7.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-8.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-1.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-2.svg" alt="Client hospital logo (placeholder)"></div>
+      <!-- copy for a seamless loop -->
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-1.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-2.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-3.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-4.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-5.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-6.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-7.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-8.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-1.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-2.svg" alt=""></div>
+  </div></div>
+  <div class="mq rev" style="--gap:18px"><div class="mq-track">
+      <div class="hosp"><img src="img/hospital-placeholder-1.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-2.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-3.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-4.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-5.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-6.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-7.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-8.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-1.svg" alt="Client hospital logo (placeholder)"></div>
+      <div class="hosp"><img src="img/hospital-placeholder-2.svg" alt="Client hospital logo (placeholder)"></div>
+      <!-- copy for a seamless loop -->
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-1.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-2.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-3.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-4.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-5.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-6.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-7.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-8.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-1.svg" alt=""></div>
+      <div class="hosp" aria-hidden="true"><img src="img/hospital-placeholder-2.svg" alt=""></div>
+  </div></div>
+  <p class="ph-note">Dummy logos for the mockup. Real names and logos are added after each hospital approves.</p>
+</section>
+
+<!-- ================= WHAT IT DOES ================= -->
+<section class="deco bg-sky">
+  <div class="wrap two">
+    <div class="prose">
+      <div class="eyebrow">One file, every desk</div>
+      <h2 class="sec">From the front desk to the final bill, <span class="gt">without retyping</span></h2>
+      <p>The patient is registered once. From then on the same file travels through <b>OPD, lab, radiology, the ward, OT and pharmacy</b> — nobody types the patient's details again at the next desk.</p>
+      <p>Every order and every service lands on the patient's running bill the moment it is given, so <b>charges are not remembered at discharge — they are already there.</b> The insurer's share is tracked until it is received.</p>
+      <p>At the end of the day the owner sees collection by payment mode, beds by ward and what patients and insurers still owe — <b>on the phone, without asking anyone for a report.</b></p>
+    </div>
+    <div class="illus">
+      <div class="chip-f" style="right:-22px; top:18px;"><span class="ichip" style="width:32px;height:32px;background:var(--green-50);color:var(--green)"><svg class="ico-sm"><use href="#i-id"/></svg></span><div><b>Lab result approved</b><span>added to the file</span></div></div>
+      <div class="pfile">
+        <div class="top"><span>Patient file</span><span>IPD 512 · Bed GWARD-4</span></div>
+        <div class="who"><span class="avatar">RP</span><div><b>Mr. Ramesh Patil</b><span>TDH-26-0187 · 45 Y · Male</span></div><span class="badge">ABHA verified</span></div>
+        <div class="track">
+          <span class="dot"><svg class="ico-sm"><use href="#i-check"/></svg></span><span class="ln"></span>
+          <span class="dot"><svg class="ico-sm"><use href="#i-check"/></svg></span><span class="ln"></span>
+          <span class="dot"><svg class="ico-sm"><use href="#i-check"/></svg></span><span class="ln"></span>
+          <span class="dot"><svg class="ico-sm"><use href="#i-check"/></svg></span><span class="ln"></span>
+          <span class="dot"><svg class="ico-sm"><use href="#i-check"/></svg></span><span class="ln" style="background:#cdd8ef"></span>
+          <span class="dot now"><svg class="ico-sm"><use href="#i-bill"/></svg></span>
+        </div>
+        <div class="track-l"><span>OPD</span><span>Lab</span><span>X-ray</span><span>Ward</span><span>Pharmacy</span><span>Bill</span></div>
+        <div class="charges">
+          <h5>Running bill</h5>
+          <div><span><svg class="ico-sm"><use href="#i-check-c"/></svg>Consultation</span><span>₹500</span></div>
+          <div><span><svg class="ico-sm"><use href="#i-check-c"/></svg>CBC</span><span>₹350</span></div>
+          <div><span><svg class="ico-sm"><use href="#i-check-c"/></svg>Chest X-ray PA</span><span>₹450</span></div>
+          <div><span><svg class="ico-sm"><use href="#i-check-c"/></svg>Bed GWARD-4, 2 days</span><span>₹3,000</span></div>
+          <div><span><svg class="ico-sm"><use href="#i-check-c"/></svg>Medicines issued</span><span>₹1,240</span></div>
+          <div class="tot"><span>Total so far</span><span>₹5,540</span></div>
+        </div>
+      </div>
+      <div class="chip-f" style="left:-26px; bottom:46px;"><span class="ichip" style="width:32px;height:32px"><svg class="ico-sm"><use href="#i-bed"/></svg></span><div><b>Final bill ready</b><span>on the day of discharge</span></div></div>
+      <p class="cap">Sample data, for illustration</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHO IT'S FOR ================= -->
+<section class="deco bg-dots">
+  <div class="wrap">
+    <div class="eyebrow">Who it's for</div>
+    <h2 class="sec">From nursing homes to <span class="gt">multi-hospital groups</span></h2>
+    <p class="intro">Start with the modules you need today and switch on more as the hospital grows.</p>
+    <div class="g3 bento">
+      <div class="card wide media"><span class="ichip"><svg class="ico"><use href="#i-hosp"/></svg></span><h4>Multi-speciality hospitals</h4><p>OPD, wards, OT, lab and pharmacy all working on the same patient file at the same time.</p><div class="cimg"><img src="img/real/dashboard.png" alt="" loading="lazy"></div></div>
+      <div class="card"><span class="ichip"><svg class="ico"><use href="#i-bed"/></svg></span><h4>Nursing homes &amp; small hospitals</h4><p>Start with registration, OPD and billing, and switch on more modules as you grow.</p></div>
+      <div class="card"><span class="ichip"><svg class="ico"><use href="#i-network"/></svg></span><h4>Hospital groups</h4><p>Each hospital on its own web address, with its own users, masters, tariffs and reports.</p></div>
+      <div class="card"><span class="ichip"><svg class="ico"><use href="#i-drop"/></svg></span><h4>Dialysis centres</h4><p>Dialysis sessions, packages and billing alongside the hospital's OPD and IPD.</p></div>
+      <div class="card"><span class="ichip"><svg class="ico"><use href="#i-steth"/></svg></span><h4>Speciality hospitals</h4><p>Consultation forms set up per speciality — orthopaedics, gynaecology, skin and more.</p></div>
+      <div class="card wide"><span class="ichip"><svg class="ico"><use href="#i-swap"/></svg></span><h4>Moving from registers or another software</h4><p>Masters set up and checked with you, and each team trained on its own screens before go-live.</p><div class="mig"><span>Paper registers</span><span>Excel sheets</span><span>Old software</span><svg class="ico"><use href="#i-arrow"/></svg><b>Trio HIMS</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOCTORS ================= -->
+<section class="deco bg-mint">
+  <div class="wrap showcase">
+    <div class="head">
+      <div class="eyebrow">Doctor Workbench</div>
+      <h2 class="sec">A doctor's whole OPD day, <span class="gt">in token order</span></h2>
+      <p class="intro">The Doctor Workbench lists each doctor's patients in token order. One click opens the consultation, the prescription and the old visits.</p>
+    </div>
+    <div class="visual" style="--vc:#10b981" data-tilt>
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span class="url"><svg class="ico-sm"><use href="#i-lock"/></svg>Trio HIMS · Doctor Workbench</span></div><img src="img/real/workbench.png" alt="Trio HIMS Doctor Workbench, shown with sample patients"></div>
+    </div>
+      <div class="points">
+        <div class="pt"><span class="num">1</span><div><h4>Old visits in one window</h4><p>Past consultations, prescriptions and reports open without asking staff for the file.</p></div></div>
+        <div class="pt"><span class="num">2</span><div><h4>Orders reach the right desk</h4><p>Lab and radiology get the doctor's order directly, and it is added to the bill.</p></div></div>
+        <div class="pt"><span class="num">3</span><div><h4>Prescription in the patient's language</h4><p>Standard Rx templates and "copy last Rx" keep a busy OPD moving.</p></div></div>
+      </div>
+  </div>
+</section>
+
+<!-- ================= MODULES ================= -->
+<section class="deco bg-grid" id="modules">
+  <div class="wrap">
+    <div class="eyebrow">Modules</div>
+    <h2 class="sec">Switch on what <span class="gt">your hospital needs</span></h2>
+    <p class="intro">Each module reads and writes the same patient record, so a lab order, a bed transfer and a pharmacy sale all reach the same bill.</p>
+    <div class="mega">
+      <div class="bar"><b>Trio HIMS</b><span>8 groups · shared patient file · your access rules on every screen</span></div>
+      <div class="cols">
+        <div class="mcol"><h5>Reception</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-user-plus"/></svg>Registration with ABHA</li>
+          <li><svg class="ico-sm"><use href="#i-cal"/></svg>Appointments &amp; calendar</li>
+          <li><svg class="ico-sm"><use href="#i-list"/></svg>OPD visits &amp; tokens</li>
+          <li><svg class="ico-sm"><use href="#i-receipt"/></svg>Advance payments</li>
+          <li><svg class="ico-sm"><use href="#i-baby"/></svg>Birth &amp; death registers</li></ul></div>
+        <div class="mcol"><h5>Clinical</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-steth"/></svg>Doctor Workbench</li>
+          <li><svg class="ico-sm"><use href="#i-file"/></svg>Consultation forms</li>
+          <li><svg class="ico-sm"><use href="#i-pill"/></svg>Prescriptions &amp; Rx templates</li>
+          <li><svg class="ico-sm"><use href="#i-list"/></svg>OPD order sets</li>
+          <li><svg class="ico-sm"><use href="#i-folder"/></svg>Medical records (MRD)</li></ul></div>
+        <div class="mcol"><h5>Wards &amp; theatre</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-bed"/></svg>Admission &amp; discharge</li>
+          <li><svg class="ico-sm"><use href="#i-building"/></svg>Bed map &amp; transfers</li>
+          <li><svg class="ico-sm"><use href="#i-scissors"/></svg>OT schedule &amp; pre-op</li>
+          <li><svg class="ico-sm"><use href="#i-drop"/></svg>Dialysis</li>
+          <li><svg class="ico-sm"><use href="#i-file"/></svg>Discharge summary</li></ul></div>
+        <div class="mcol"><h5>Diagnostics</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-flask"/></svg>Pathology &amp; lab orders</li>
+          <li><svg class="ico-sm"><use href="#i-check-c"/></svg>Result approval</li>
+          <li><svg class="ico-sm"><use href="#i-scan"/></svg>Radiology worklist</li>
+          <li><svg class="ico-sm"><use href="#i-file"/></svg>Report templates</li>
+          <li><svg class="ico-sm"><use href="#i-receipt"/></svg>IPD test bills</li></ul></div>
+        <div class="mcol"><h5>Pharmacy &amp; inventory</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-pill"/></svg>Pharmacy sales &amp; returns</li>
+          <li><svg class="ico-sm"><use href="#i-store"/></svg>Purchase orders &amp; GRN</li>
+          <li><svg class="ico-sm"><use href="#i-box"/></svg>Godowns &amp; stock transfer</li>
+          <li><svg class="ico-sm"><use href="#i-history"/></svg>Near expiry &amp; reorder</li>
+          <li><svg class="ico-sm"><use href="#i-chart"/></svg>VED analysis</li></ul></div>
+        <div class="mcol"><h5>Accounts &amp; claims</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-bill"/></svg>OPD &amp; IPD billing</li>
+          <li><svg class="ico-sm"><use href="#i-box"/></svg>Treatment packages</li>
+          <li><svg class="ico-sm"><use href="#i-shield"/></svg>Cashless &amp; pre-authorisation</li>
+          <li><svg class="ico-sm"><use href="#i-receipt"/></svg>CL receipts &amp; CGHS claims</li>
+          <li><svg class="ico-sm"><use href="#i-swap"/></svg>Split payments &amp; refunds</li></ul></div>
+        <div class="mcol"><h5>Owner's desk</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-gauge"/></svg>Management dashboard</li>
+          <li><svg class="ico-sm"><use href="#i-chart"/></svg>Reports hub</li>
+          <li><svg class="ico-sm"><use href="#i-users"/></svg>Doctor share</li>
+          <li><svg class="ico-sm"><use href="#i-receipt"/></svg>Expenses</li>
+          <li><svg class="ico-sm"><use href="#i-history"/></svg>Audit logs</li></ul></div>
+        <div class="mcol"><h5>Setup &amp; control</h5><ul>
+          <li><svg class="ico-sm"><use href="#i-shield"/></svg>Users, roles &amp; permissions</li>
+          <li><svg class="ico-sm"><use href="#i-settings"/></svg>Masters &amp; tariffs</li>
+          <li><svg class="ico-sm"><use href="#i-printer"/></svg>Print layouts</li>
+          <li><svg class="ico-sm"><use href="#i-network"/></svg>Multiple hospitals</li>
+          <li><svg class="ico-sm"><use href="#i-id"/></svg>ABHA management</li></ul></div>
+      </div>
+      <div class="mfoot"><b>Also included:</b> chat between staff, notifications, vaccination charts, health check-up packages and Excel / PDF export on every report.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREENS STRIP ================= -->
+<section class="screens">
+  <div class="wrap car" role="region" aria-roledescription="carousel" aria-label="Trio HIMS screens">
+    <div class="car-info">
+      <div class="eyebrow">Inside the software</div>
+      <h2 class="sec">The screens your team will use <span class="gt">every day</span></h2>
+      <p class="intro">Real Trio HIMS screens, shown with sample patients and a demo hospital.</p>
+      <div class="car-sep"></div>
+      <div class="car-count"><b>01</b> / 07</div>
+      <h3 class="car-title">Dashboard</h3>
+      <p class="car-desc">Today's patients, queue, admissions and revenue</p>
+      <ul class="car-list"><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Patients, OPD visits and revenue for today</span></li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Quick actions: new patient, OPD visit, admission, bill</span></li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Today's appointments and recent patients</span></li></ul>
+      <div class="car-ctrl">
+        <button type="button" class="car-btn" data-dir="-1" aria-label="Previous screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="car-btn" data-dir="1" aria-label="Next screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <div class="car-dots"><button type="button" aria-label="Show Dashboard"></button><button type="button" aria-label="Show OPD visits"></button><button type="button" aria-label="Show Doctor Workbench"></button><button type="button" aria-label="Show IPD admissions"></button><button type="button" aria-label="Show Bed map"></button><button type="button" aria-label="Show Billing"></button><button type="button" aria-label="Show Reports hub"></button></div>
+      </div>
+    </div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i><span class="url"><svg class="ico-sm"><use href="#i-lock"/></svg><span class="car-url">Trio HIMS · Dashboard</span></span></div>
+      <div class="car-view"><div class="car-track">
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="1 of 7: Dashboard" data-t="Dashboard" data-d="Today's patients, queue, admissions and revenue" data-b="Patients, OPD visits and revenue for today|Quick actions: new patient, OPD visit, admission, bill|Today's appointments and recent patients"><img src="img/real/dashboard.png" alt="Trio HIMS Dashboard screen, shown with sample data" loading="eager"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="2 of 7: OPD visits" data-t="OPD visits" data-d="Tokens, visit charges and status for the day" data-b="Waiting, in consultation, completed and cancelled counts|Cash or insurance class on every visit|Edit, print, bill and history from each row"><img src="img/real/opd.png" alt="Trio HIMS OPD visits screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="3 of 7: Doctor Workbench" data-t="Doctor Workbench" data-d="Each doctor's patients in token order" data-b="Pending, completed and all-visit tabs|Start the consultation in one click|Print and old history from each row"><img src="img/real/workbench.png" alt="Trio HIMS Doctor Workbench screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="4 of 7: IPD admissions" data-t="IPD admissions" data-d="Admitted patients, wards and pending discharges" data-b="Admissions, discharges and MLC cases counted on top|Ward, bed and doctor on every row|Cash or cashless shown for each patient"><img src="img/real/ipd.png" alt="Trio HIMS IPD admissions screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="5 of 7: Bed map" data-t="Bed map" data-d="Free and occupied beds, ward by ward" data-b="Available, occupied, maintenance and reserved|Day rate shown for every ward|Male and female sections kept apart"><img src="img/real/bedmap.png" alt="Trio HIMS Bed map screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="6 of 7: Billing" data-t="Billing" data-d="OPD, IPD, package and cashless bills" data-b="OPD, IPD and package bills in one list|Cash, cashless and corporate class|Paid, due and status on every bill"><img src="img/real/billing.png" alt="Trio HIMS Billing screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" role="group" aria-roledescription="slide" aria-label="7 of 7: Reports hub" data-t="Reports hub" data-d="Collection, outstanding and doctor share" data-b="Reports grouped by department|Search any report by name|IPD bill reports to Excel or PDF"><img src="img/real/reports.png" alt="Trio HIMS Reports hub screen, shown with sample data" loading="lazy"></figure>
+          <figure class="car-slide" aria-hidden="true"><img src="img/real/dashboard.png" alt="" loading="lazy"></figure>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IPD ================= -->
+<section class="deco bg-peach">
+  <div class="wrap showcase">
+    <div class="head">
+      <div class="eyebrow">Wards &amp; beds</div>
+      <h2 class="sec">Every bed, every ward, <span class="gt">before you admit</span></h2>
+      <p class="intro">The bed map shows free and occupied beds in every ward — ICU, NICU, rooms and general wards — with the day rate on each. Transfers move the patient and the bed charge together.</p>
+    </div>
+    <div class="visual" style="--vc:#f97316" data-tilt>
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span class="url"><svg class="ico-sm"><use href="#i-lock"/></svg>Trio HIMS · Bed map</span></div><img src="img/real/bedmap.png" alt="Trio HIMS bed map, shown with sample data"></div>
+    </div>
+    <div class="points">
+      <div class="pt"><span class="num">1</span><div><h4>Live bed map</h4><p>Available, occupied, maintenance and reserved, ward by ward.</p></div></div>
+      <div class="pt"><span class="num">2</span><div><h4>One running bill</h4><p>Bed, OT, dialysis, lab and medicines add up on the same IPD bill.</p></div></div>
+      <div class="pt"><span class="num">3</span><div><h4>Counts that need action</h4><p>Pending discharges, MLC and insurance cases on top of the list.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BILLING ================= -->
+<section class="deco bg-lilac">
+  <div class="wrap showcase">
+    <div class="head">
+      <div class="eyebrow">Accounts</div>
+      <h2 class="sec">Every charge finds its way <span class="gt">to the bill</span></h2>
+      <p class="intro">Consultations, tests, bed days, OT and medicines reach the patient's bill from the desk that gave them. Accounts checks and settles — it doesn't re-enter.</p>
+    </div>
+    <div class="visual" style="--vc:#7c3aed" data-tilt>
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span class="url"><svg class="ico-sm"><use href="#i-lock"/></svg>Trio HIMS · Billing</span></div><img src="img/real/billing.png" alt="Trio HIMS billing, shown with sample data"></div>
+    </div>
+      <div class="points">
+        <div class="pt"><span class="num">1</span><div><h4>OPD, IPD and package bills</h4><p>Consultation, test, package and final discharge bills with your own bill formats.</p></div></div>
+        <div class="pt"><span class="num">2</span><div><h4>Cashless, TPA and CGHS</h4><p>Pre-authorisation, the insurer's share and CL receipts tracked until the money arrives.</p></div></div>
+        <div class="pt"><span class="num">3</span><div><h4>Final bills stay final</h4><p>Once a patient is discharged, only the people you allow can change the bill.</p></div></div>
+      </div>
+  </div>
+</section>
+
+<!-- ================= NUMBERS BAND ================= -->
+<section class="band">
+  <div class="wrap center">
+    <div class="eyebrow">Trio HIMS in numbers</div>
+    <h2 class="sec">Everything a hospital runs on, <span class="gt">in one login</span></h2>
+    <p class="intro">What comes with every Trio HIMS hospital.</p>
+    <div class="stats">
+      <div class="stat"><b>1</b><span>patient record across every department</span></div>
+      <div class="stat"><b data-n="80">80<small>+</small></b><span>reports with Excel and PDF export</span></div>
+      <div class="stat"><b>3</b><span>screen languages: English, Hindi, Marathi</span></div>
+      <div class="stat"><b>M1<small>–</small>M3</b><span>ABDM milestones integrated</span></div>
+      <div class="stat"><b data-n="6">6</b><span>days a week support, 9:30 am – 7:00 pm</span></div>
+      <div class="stat"><b data-n="2013" data-from="1990">2013</b><span>Landmark TechEdge building software since</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GO LIVE ================= -->
+<section class="deco bg-sky">
+  <div class="wrap">
+    <div class="eyebrow">Going live</div>
+    <h2 class="sec">How we take <span class="gt">your hospital live</span></h2>
+    <p class="intro">Four steps, done together with your team.</p>
+    <div class="steps">
+      <div class="stp"><div class="head"><span class="num">1</span><i></i></div><small>SEE IT</small><h4>Demo on your workflow</h4><p>We walk through your OPD, wards and billing the way your staff work today.</p></div>
+      <div class="stp"><div class="head"><span class="num">2</span><i></i></div><small>SET IT UP</small><h4>Set up your masters</h4><p>Departments, doctors, wards and beds, tariffs, tests and packages are entered and checked with you.</p></div>
+      <div class="stp"><div class="head"><span class="num">3</span><i></i></div><small>LEARN IT</small><h4>Train each team</h4><p>Front desk, nurses, doctors, lab, pharmacy and accounts are trained on their own screens.</p></div>
+      <div class="stp"><div class="head"><span class="num">4</span><i></i></div><small>RUN IT</small><h4>Go live with support</h4><p>We stay on call while your first days of live billing run.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECURITY / SUPPORT ================= -->
+<section class="deco bg-dots" id="abdm">
+  <div class="wrap">
+    <div class="eyebrow">Under the hood</div>
+    <h2 class="sec">Safe, controlled <span class="gt">and supported</span></h2>
+    <p class="intro">The details your administrator and IT person will want to check.</p>
+    <div class="g2">
+      <div class="ccard"><h4><svg class="ico"><use href="#i-cloud"/></svg>Access &amp; devices</h4><ul>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Runs in the browser on computers, tablets and phones</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Installs on the phone's home screen like an app</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Each hospital on its own web address</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Larger text and dark mode for staff who need them</li></ul></div>
+      <div class="ccard"><h4><svg class="ico"><use href="#i-lock"/></svg>Security &amp; control</h4><ul>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Access set per role, per report and per action</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Final discharge bills locked after discharge</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Audit logs of who changed what</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Session ends when the browser is closed</li></ul></div>
+      <div class="ccard"><h4><svg class="ico"><use href="#i-link"/></svg>ABDM &amp; integrations</h4><ul>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>ABDM M1, M2 and M3</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>ABHA create, verify and link at registration</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Consent-based sharing of health records</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Excel and PDF export for your accountant</li></ul></div>
+      <div class="ccard"><h4><svg class="ico"><use href="#i-headset"/></svg>Implementation &amp; support</h4><ul>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Masters and tariffs set up and checked with you</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Department-by-department training</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>On call through your first days of live billing</li>
+        <li><svg class="ico-sm"><use href="#i-check"/></svg>Support Monday to Saturday, 9:30 am to 7:00 pm</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section>
+  <div class="wrap">
+    <div class="price">
+      <div><div class="eyebrow">Pricing</div><h3>Priced for your hospital, not a price list</h3><p>Your quote depends on four things:</p></div>
+      <div class="factors">
+        <div class="factor"><svg class="ico"><use href="#i-bed"/></svg>Number of beds</div>
+        <div class="factor"><svg class="ico"><use href="#i-list"/></svg>Modules you switch on</div>
+        <div class="factor"><svg class="ico"><use href="#i-network"/></svg>Number of hospitals or branches</div>
+        <div class="factor"><svg class="ico"><use href="#i-users"/></svg>Number of staff logins</div>
+      </div>
+      <div class="act"><a class="btn btn-orange" href="#demo">Ask for a quote</a><p>We send it after a short call about your hospital.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORIES (slots) ================= -->
+<section class="deco bg-lilac">
+  <div class="wrap">
+    <div class="eyebrow">Reviews</div>
+    <h2 class="sec">In our clients' words</h2>
+    <div class="g3">
+      <div class="ph"><small>REVIEW SLOT</small><div class="lines"><i></i><i></i><i style="width:80%"></i><i style="width:55%"></i></div><div class="who"><span class="avatar">?</span><div><b>Client review — added after the hospital approves</b></div></div></div>
+      <div class="ph"><small>REVIEW SLOT</small><div class="lines"><i></i><i style="width:90%"></i><i></i><i style="width:40%"></i></div><div class="who"><span class="avatar">?</span><div><b>Client review — added after the hospital approves</b></div></div></div>
+      <div class="ph"><small>REVIEW SLOT</small><div class="lines"><i style="width:95%"></i><i></i><i style="width:70%"></i></div><div class="who"><span class="avatar">?</span><div><b>Client review — added after the hospital approves</b></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2 class="sec">Questions owners ask us</h2>
+    <div class="faq-grid">
+      <div>
+        <div class="qa open"><h4>Does it work on a mobile phone?<svg class="ico"><use href="#i-down"/></svg></h4><p>Yes. It runs in the browser on phones, tablets and computers, and you can install it on the home screen like an app.</p></div>
+        <div class="qa"><h4>Can my staff use it in Hindi or Marathi?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>Is it integrated with ABDM?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>We have more than one hospital. Will that work?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>Who controls what staff can see and change?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>Does it handle cashless, TPA and CGHS patients?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>How much does Trio HIMS cost?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+        <div class="qa"><h4>Can we see it before we decide?<svg class="ico"><use href="#i-down"/></svg></h4></div>
+      </div>
+      <div class="ask">
+        <h4>Didn't find your question?</h4>
+        <p>Call us or message us on WhatsApp. Monday to Saturday, 9:30 am to 7:00 pm.</p>
+        <a class="btn btn-primary" href="#demo">Get a free demo</a>
+        <div class="alt"><a class="btn btn-outline" href="#"><svg class="ico-sm"><use href="#i-phone"/></svg>Call</a><a class="btn btn-outline" href="#"><svg class="ico-sm" style="color:#16a34a"><use href="#i-wa"/></svg>WhatsApp</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final" id="demo">
+  <div class="wrap">
+    <div>
+      <h2>See it running on your hospital's workflow</h2>
+      <p>A demo on your own departments, on a video call or at your hospital.</p>
+    </div>
+    <div class="acts">
+      <a class="btn btn-white" href="#demo-top">Get a free demo</a>
+      <a class="btn btn-ghost" href="#"><svg class="ico-sm"><use href="#i-phone"/></svg>+91 8899 077 077</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <span class="logo"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></span>
+      <p style="margin-top:16px;max-width:330px">Hospital Information Management System for Indian hospitals, integrated with ABDM. Made in Pune by Landmark TechEdge Pvt. Ltd.</p>
+    </div>
+    <div><h5>Product</h5><ul><li>Modules</li><li>Who it's for</li><li>ABDM</li><li>Pricing</li></ul></div>
+    <div><h5>Company</h5><ul><li>About Landmark</li><li>Blog</li><li>Privacy policy</li><li>Terms</li></ul></div>
+    <div><h5>Contact</h5><ul><li>+91 8899 077 077</li><li>sales@landmarksol.com</li><li>Dhruta Complex, Office 104 &amp; 105, Narayan Peth, Pune 411030</li></ul></div>
+    <div class="bottom"><span>© 2026 Landmark TechEdge Pvt. Ltd. · Pune · Since 2013</span><span>App screens shown with sample data.</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement; root.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sel = 'section:not(.hero):not(.builtin) .eyebrow, h2.sec, .intro, .card, .pt, .mcol, .stp, .ccard, .stat, .qa, .price, .feat-img, .screen-wrap, .illus, .stack, .ph, .ask, .prose p, .cta-row, .final .wrap > *, .visual';
+  var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+  els.forEach(function (el) {
+    var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.matches(sel); });
+    el.style.setProperty('--d', Math.min(sibs.indexOf(el), 6) * 90 + 'ms');
+    el.classList.add('rv');
+  });
+  document.querySelectorAll('.illus .track > span').forEach(function (d, i) { d.style.setProperty('--dd', 300 + i * 110 + 'ms'); });
+  document.querySelectorAll('.illus .charges > div').forEach(function (d, i) { d.style.setProperty('--dd', 900 + i * 140 + 'ms'); });
+  function count(b) {
+    var to = +b.dataset.n, from = +(b.dataset.from || 0), t0 = null, node = b.firstChild;
+    if (reduce) return;
+    function step(t) { t0 = t0 || t; var k = Math.min((t - t0) / 1400, 1); k = 1 - Math.pow(1 - k, 3);
+      node.nodeValue = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in'); io.unobserve(e.target);
+      var b = e.target.querySelector && e.target.querySelector('b[data-n]'); if (b) count(b);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+// screens straighten as they scroll in; cards get a light that follows the pointer
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-tilt]'));
+  function upd() {
+    var vh = window.innerHeight;
+    els.forEach(function (el) {
+      var p = 1;
+      if (!reduce) {
+        if (el.dataset.tilt === 'scroll') p = Math.min(1, window.scrollY / (vh * 0.45));
+        else { var r = el.getBoundingClientRect(); p = (vh * 0.98 - r.top) / (vh * 0.5); }
+      }
+      el.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3));
+    });
+  }
+  var queued = false;
+  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; upd(); }); } }, { passive: true });
+  window.addEventListener('resize', upd); upd();
+  if (reduce) return;
+  document.querySelectorAll('.card, .ccard, .mcol, .stp').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px'); });
+    el.addEventListener('pointerleave', function () { el.style.setProperty('--mx', '-999px'); });
+  });
+})();
+// walkthrough: play only while it is on screen (never autoplay under reduced motion)
+(function () {
+  var v = document.getElementById('wt-video'); if (!v || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  new IntersectionObserver(function (es) { if (es[0].isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }, { threshold: 0.35 }).observe(v);
+})();
+// screens carousel: auto-advance every 2.25s, seamless loop, pause on hover/off-screen; details follow the slide
+(function () {
+  var root = document.querySelector('.car'); if (!root) return;
+  var track = root.querySelector('.car-track'), slides = root.querySelectorAll('.car-slide'), n = slides.length - 1;
+  var dots = root.querySelectorAll('.car-dots button'), info = root.querySelector('.car-info'), url = root.querySelector('.car-url');
+  var DUR = 2250, i = 0, timer = null, hover = false, seen = true, first = true;
+  var auto = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var chk = info.querySelector('.car-list svg').outerHTML;
+  function move(k, anim) { track.style.transition = anim ? '' : 'none'; track.style.transform = 'translateX(' + (-k * 100) + '%)'; if (!anim) void track.offsetWidth; }
+  function paint() {
+    var c = i % n, d = slides[c].dataset;
+    info.querySelector('.car-count b').textContent = String(c + 1).padStart(2, '0');
+    info.querySelector('.car-title').textContent = d.t; info.querySelector('.car-desc').textContent = d.d;
+    info.querySelector('.car-list').innerHTML = d.b.split('|').map(function (x) { return '<li>' + chk + '<span></span></li>'; }).join('');
+    info.querySelectorAll('.car-list span').forEach(function (sp, k) { sp.textContent = d.b.split('|')[k]; });
+    url.textContent = 'Trio HIMS · ' + d.t;
+    if (!first) { info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap'); } first = false;
+    dots.forEach(function (b, k) { b.classList.toggle('on', k === c); b.classList.remove('run'); b.setAttribute('aria-current', k === c ? 'true' : 'false'); });
+    if (auto) { void dots[c].offsetWidth; dots[c].classList.add('run'); }
+  }
+  function go(k) {
+    if (k < 0) { move(n, false); k = n - 1; }
+    i = k; move(i, true); paint();
+    if (i === n) setTimeout(function () { if (i === n) { i = 0; move(0, false); } }, 780);
+    arm();
+  }
+  function arm() { clearTimeout(timer); var run = auto && !hover && seen; root.classList.toggle('paused', !run); if (run) timer = setTimeout(function () { go(i + 1); }, DUR); }
+  root.querySelectorAll('.car-btn').forEach(function (b) { b.addEventListener('click', function () { go((i % n) + (+b.dataset.dir)); }); });
+  dots.forEach(function (b, k) { b.addEventListener('click', function () { go(k); }); });
+  root.addEventListener('mouseenter', function () { hover = true; arm(); });
+  root.addEventListener('mouseleave', function () { hover = false; arm(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; arm(); }, { threshold: 0.3 }).observe(root);
+  paint(); arm();
+})();
+</script>
+</body>
+</html>

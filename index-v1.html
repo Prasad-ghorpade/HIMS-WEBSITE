@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trio HIMS — Hospital management software for Indian hospitals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563eb; --blue-600: #1d4ed8; --blue-50: #eff6ff; --blue-100: #dbeafe;
+    --navy: #1e2a4a; --navy-2: #162035; --navy-3: #0f172a;
+    --orange: #f59331; --orange-50: #fff6ec;
+    --green: #16a34a; --ink: #0f172a; --ink-2: #334155; --muted: #64748b;
+    --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; line-height: 1.6; font-size: 17px; }
+  .dev { font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--orange); border-radius: 2px; }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; }
+  h2 { font-size: 44px; font-weight: 800; margin: 14px 0 16px; }
+  .lead { font-size: 19px; color: var(--ink-2); max-width: 640px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 12px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .btn-primary { background: var(--orange); color: #1b1206; box-shadow: 0 10px 24px -10px rgba(245,147,49,.8); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 10px 24px -12px rgba(37,99,235,.9); }
+  .btn-ghost { border: 1.5px solid rgba(255,255,255,.35); color: #fff; }
+  .btn-outline { border: 1.5px solid var(--line); color: var(--ink); background: #fff; }
+  .ico { width: 20px; height: 20px; flex: none; }
+  section { padding: 110px 0; }
+
+  /* ---------- Top bar ---------- */
+  .topstrip { background: var(--navy-3); color: #cbd5e1; font-size: 13.5px; }
+  .topstrip .wrap { display: flex; justify-content: space-between; padding: 9px 0; gap: 16px; }
+  .topstrip b { color: #fff; font-weight: 600; }
+  header.nav { position: relative; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 84px; }
+  header.nav .logo img { height: 46px; width: auto; }
+  header.nav nav { display: flex; gap: 34px; font-weight: 600; font-size: 15.5px; color: var(--ink-2); }
+  header.nav .right { display: flex; align-items: center; gap: 18px; }
+  header.nav .phone { font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: center; color: var(--navy); }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow: hidden; color: #fff; padding: 90px 0 0; background:
+      radial-gradient(900px 500px at 85% -10%, rgba(37,99,235,.45), transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, rgba(245,147,49,.28), transparent 60%),
+      linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 70%); }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 60% 30%, #000 20%, transparent 75%); pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-top { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: start; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-size: 14px; font-weight: 600; }
+  .pill i { font-style: normal; background: var(--orange); color: #1b1206; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+  .hero h1 { font-size: 64px; font-weight: 800; margin: 26px 0 22px; }
+  .hero h1 em { font-style: normal; color: var(--orange); }
+  .hero p.sub { font-size: 20px; color: #cbd5e1; max-width: 560px; }
+  .hero .ctas { display: flex; gap: 14px; margin: 34px 0 16px; }
+  .hero .reassure { font-size: 14.5px; color: #94a3b8; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .fact { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+  .fact .ic { width: 40px; height: 40px; border-radius: 10px; background: rgba(37,99,235,.25); display: grid; place-items: center; flex: none; color: #93c5fd; }
+  .fact b { display: block; font-size: 15.5px; }
+  .fact span { font-size: 14px; color: #94a3b8; line-height: 1.45; display: block; margin-top: 2px; }
+  .hero-shot { position: relative; margin-top: 70px; }
+  .browser { border-radius: 16px 16px 0 0; overflow: hidden; background: #fff; box-shadow: 0 -10px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
+  .browser .bar { height: 42px; background: #eef2f7; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #dfe5ee; }
+  .browser .bar i { width: 12px; height: 12px; border-radius: 50%; background: #f87171; }
+  .browser .bar i:nth-child(2) { background: #fbbf24; } .browser .bar i:nth-child(3) { background: #34d399; }
+  .browser .bar .url { margin-left: 18px; flex: 1; max-width: 460px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid #dfe5ee; font-size: 13px; color: var(--muted); display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .phone-frame { width: 270px; border-radius: 38px; padding: 10px; background: #0b1220; box-shadow: 0 40px 80px -20px rgba(2,6,23,.65), 0 0 0 1px rgba(255,255,255,.1); }
+  .phone-frame img { border-radius: 30px; }
+  .hero-shot .phone-frame { position: absolute; right: -34px; bottom: -60px; transform: rotate(3deg); }
+  .float-card { position: absolute; background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 18px; box-shadow: 0 24px 50px -18px rgba(2,6,23,.45); display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .float-card .dot { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+  .float-card b { display: block; font-size: 15px; }
+  .float-card span { color: var(--muted); font-size: 13px; }
+  .caption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+  /* ---------- Module strip ---------- */
+  .strip { padding: 34px 0; border-bottom: 1px solid var(--line); background: #fff; }
+  .strip .wrap { display: flex; align-items: center; gap: 28px; }
+  .strip .lbl { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { padding: 8px 14px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink-2); }
+
+  /* ---------- Journey ---------- */
+  .journey { background: var(--bg); }
+  .journey .head { text-align: center; margin-bottom: 70px; }
+  .journey .head .lead { margin-inline: auto; }
+  .stage { display: grid; grid-template-columns: .82fr 1.18fr; gap: 64px; align-items: center; margin-bottom: 110px; }
+  .stage:last-child { margin-bottom: 0; }
+  .stage.flip { grid-template-columns: 1.18fr .82fr; }
+  .stage.flip .txt { order: 2; }
+  .step-no { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; color: var(--blue); font-size: 15px; }
+  .step-no span { width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 16px; }
+  .stage h3 { font-size: 36px; font-weight: 800; margin: 16px 0 14px; }
+  .stage p { color: var(--ink-2); font-size: 18px; }
+  .ticks { list-style: none; margin: 22px 0 24px; display: grid; gap: 11px; }
+  .ticks li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--ink-2); }
+  .ticks li::before { content: ""; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--blue-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat; }
+  .stage .chips .chip { background: #fff; }
+  .shot { position: relative; }
+  .shot .frame { border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px -30px rgba(15,23,42,.45), 0 0 0 1px rgba(15,23,42,.06); }
+  .shot .frame.tall img { height: 600px; width: 100%; object-fit: cover; object-position: top left; }
+  .shot .overlay { position: absolute; left: -70px; bottom: -90px; width: 86%; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(15,23,42,.5), 0 0 0 1px rgba(15,23,42,.08); }
+  .stage.flip .shot .overlay { left: auto; right: -40px; }
+  .tag { position: absolute; top: -16px; left: 24px; background: var(--orange); color: #1b1206; font-weight: 800; font-size: 13px; padding: 6px 12px; border-radius: 8px; box-shadow: 0 8px 18px -8px rgba(245,147,49,.9); }
+
+  /* ---------- Modules grid ---------- */
+  .modules .head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 54px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .mod { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: #fff; }
+  .mod .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--blue-50); color: var(--blue); margin-bottom: 16px; }
+  .mod:nth-child(4n+2) .ic { background: var(--orange-50); color: #d9720f; }
+  .mod:nth-child(4n+3) .ic { background: #ecfdf5; color: var(--green); }
+  .mod:nth-child(4n+4) .ic { background: #f5f3ff; color: #7c3aed; }
+  .mod h4 { font-size: 17.5px; font-weight: 700; margin-bottom: 6px; }
+  .mod p { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- Owner section ---------- */
+  .owner { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; position: relative; overflow: hidden; }
+  .owner .eyebrow { color: #93c5fd; }
+  .owner .lead { color: #cbd5e1; }
+  .owner-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 34px; }
+  .kpi { padding: 20px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+  .kpi b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .kpi span { font-size: 14.5px; color: #94a3b8; line-height: 1.45; display: block; }
+  .owner .frame { border-radius: 16px; overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.1); }
+
+  /* ---------- Why ---------- */
+  .why .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 54px; }
+  .panel { border-radius: 22px; padding: 34px; border: 1px solid var(--line); background: var(--bg); display: flex; gap: 26px; }
+  .panel .art { width: 120px; flex: none; }
+  .panel h3 { font-size: 23px; font-weight: 800; margin-bottom: 10px; }
+  .panel p { color: var(--ink-2); font-size: 16px; }
+  .lang { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .lang span { padding: 6px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
+  .lang span.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .perm { margin-top: 16px; display: grid; gap: 8px; }
+  .perm div { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-size: 14.5px; font-weight: 600; }
+  .sw { width: 36px; height: 20px; border-radius: 99px; background: var(--blue); position: relative; }
+  .sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; right: 2px; }
+  .sw.off { background: #cbd5e1; } .sw.off::after { right: auto; left: 2px; }
+  .abdm-art { width: 120px; height: 120px; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; padding: 8px; }
+  .icon-art { width: 120px; height: 120px; border-radius: 18px; display: grid; place-items: center; background: var(--blue-100); color: var(--blue); }
+
+  /* ---------- Mobile ---------- */
+  .mobile { background: var(--bg); overflow: hidden; }
+  .mobile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .phones { position: relative; height: 640px; }
+  .phones .phone-frame { position: absolute; }
+  .phones .p1 { left: 40px; top: 0; z-index: 2; width: 300px; }
+  .phones .p2 { left: 290px; top: 70px; width: 270px; transform: rotate(4deg); opacity: .97; }
+  .phones .p2 img { height: 560px; object-fit: cover; object-position: top; }
+
+  /* ---------- Steps ---------- */
+  .steps .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 56px; position: relative; }
+  .steps .row::before { content: ""; position: absolute; top: 28px; left: 6%; right: 6%; height: 2px; background: repeating-linear-gradient(90deg, var(--blue-100) 0 10px, transparent 10px 18px); }
+  .st { position: relative; text-align: left; }
+  .st .n { width: 56px; height: 56px; border-radius: 16px; background: #fff; border: 2px solid var(--blue); color: var(--blue); font-weight: 800; font-size: 20px; display: grid; place-items: center; margin-bottom: 22px; position: relative; }
+  .st:last-child .n { background: var(--blue); color: #fff; }
+  .st h4 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .st p { color: var(--ink-2); font-size: 15.5px; }
+
+  /* ---------- FAQ ---------- */
+  .faq { background: var(--bg); }
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; }
+  .help { margin-top: 30px; padding: 24px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+  .help b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .help .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .qa { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; margin-bottom: 14px; }
+  .qa h4 { font-size: 17.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 20px; }
+  .qa h4::after { content: "–"; color: var(--blue); font-weight: 800; }
+  .qa.closed h4::after { content: "+"; }
+  .qa p { color: var(--ink-2); font-size: 15.5px; margin-top: 10px; }
+
+  /* ---------- Demo ---------- */
+  .demo .box { border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(150deg, var(--blue) 0%, var(--blue-600) 55%, #1e3a8a 100%); color: #fff; box-shadow: 0 40px 90px -40px rgba(29,78,216,.8); }
+  .demo .l { padding: 60px; }
+  .demo .l h2 { color: #fff; font-size: 42px; }
+  .demo .l .lead { color: #dbeafe; }
+  .demo .contact { margin-top: 34px; display: grid; gap: 14px; }
+  .demo .contact div { display: flex; gap: 14px; align-items: center; font-size: 16px; }
+  .demo .contact .ci { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.14); display: grid; place-items: center; flex: none; }
+  .demo .contact small { display: block; color: #bfdbfe; font-size: 13px; }
+  .demo form { background: #fff; color: var(--ink); margin: 28px; border-radius: 20px; padding: 36px; display: grid; gap: 16px; align-content: start; }
+  .demo form h3 { font-size: 22px; font-weight: 800; }
+  .demo form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+  .field div { height: 48px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 14px; display: flex; align-items: center; color: #94a3b8; font-size: 15px; justify-content: space-between; }
+  .field div.area { height: 88px; align-items: flex-start; padding-top: 12px; }
+  .demo form .btn { justify-content: center; width: 100%; }
+  .demo form .note { font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* ---------- Footer ---------- */
+  footer { background: var(--navy-3); color: #94a3b8; padding: 70px 0 30px; margin-top: 110px; font-size: 15px; }
+  .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 40px; }
+  .foot .logo { background: #fff; display: inline-block; padding: 10px 14px; border-radius: 12px; }
+  .foot .logo img { height: 40px; }
+  .foot h5 { color: #fff; font-size: 15px; margin-bottom: 14px; }
+  .foot ul { list-style: none; display: grid; gap: 9px; }
+  .foot .bottom { grid-column: 1 / -1; border-top: 1px solid #1e293b; padding-top: 24px; margin-top: 20px; display: flex; justify-content: space-between; font-size: 13.5px; }
+
+  /* ---------- Mobile layout ---------- */
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .wrap { width: calc(100% - 36px); }
+    section { padding: 72px 0; }
+    h2 { font-size: 32px; }
+    .lead { font-size: 17px; }
+    .topstrip { display: none; }
+    header.nav .wrap { height: 68px; }
+    header.nav .logo img { height: 36px; }
+    header.nav nav, header.nav .phone { display: none; }
+    header.nav .btn { padding: 10px 16px; font-size: 14px; }
+    .hero { padding-top: 50px; }
+    .hero-top { grid-template-columns: 1fr; gap: 30px; }
+    .hero h1 { font-size: 40px; }
+    .hero p.sub { font-size: 17px; }
+    .hero .ctas { flex-direction: column; }
+    .hero .ctas .btn { justify-content: center; }
+    .facts { grid-template-columns: 1fr; }
+    .hero-shot { margin-top: 40px; }
+    .hero-shot .browser { display: none; }
+    .hero-shot .phone-frame { position: relative; right: auto; bottom: auto; transform: none; margin: 0 auto -80px; width: 280px; }
+    .float-card { display: none; }
+    .strip .wrap { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .strip { padding-top: 110px; }
+    .stage, .stage.flip { grid-template-columns: 1fr; gap: 34px; margin-bottom: 80px; }
+    .stage.flip .txt { order: 0; }
+    .stage h3 { font-size: 28px; }
+    .shot .frame.tall img { height: 380px; }
+    .shot .overlay { display: none; }
+    .modules .head { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: 34px; }
+    .grid4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mod { padding: 18px; }
+    .mod p { display: none; }
+    .owner-grid, .mobile-grid, .faq-grid, .why .grid2 { grid-template-columns: 1fr; gap: 36px; }
+    .kpis { grid-template-columns: 1fr; }
+    .panel { flex-direction: column; padding: 26px; }
+    .phones { height: 560px; }
+    .phones .p1 { left: 50%; transform: translateX(-50%); width: 260px; }
+    .phones .p2 { display: none; }
+    .steps .row { grid-template-columns: 1fr; gap: 30px; }
+    .steps .row::before { display: none; }
+    .demo .box { grid-template-columns: 1fr; border-radius: 22px; }
+    .demo .l { padding: 36px 26px 10px; }
+    .demo .l h2 { font-size: 30px; }
+    .demo form { margin: 16px; padding: 24px; }
+    .demo form .two { grid-template-columns: 1fr; }
+    .foot { grid-template-columns: 1fr; gap: 28px; }
+    .foot .bottom { flex-direction: column; gap: 6px; }
+    footer { margin-top: 72px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+    <symbol id="i-steth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V2M8.5 2h7M7 16h10"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/></symbol>
+    <symbol id="i-bill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-3M11 16V8M15 16v-5M19 16V5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h3M15 13h3M6 16c.6-1.2 1.7-2 3-2s2.4.8 3 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  </defs>
+</svg>
+
+<div class="topstrip">
+  <div class="wrap">
+    <span>Hospital management software, made in Pune by <b>Landmark TechEdge Pvt. Ltd.</b></span>
+    <span>Mon–Sat, 9:30 am – 7:00 pm · <b>sales@landmarksol.com</b></span>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></a>
+    <nav>
+      <a href="#journey">How it works</a>
+      <a href="#modules">Modules</a>
+      <a href="#abdm">ABDM</a>
+      <a href="#faq">FAQ</a>
+      <a href="#demo">Contact</a>
+    </nav>
+    <div class="right">
+      <a class="phone" href="#"><svg class="ico"><use href="#i-phone"/></svg>+91 8899 077 077</a>
+      <a class="btn btn-blue" href="#demo">Book a demo</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <span class="pill"><i>ABDM</i> M1, M2 and M3 integrated</span>
+        <h1>Run your whole hospital from <em>one patient file.</em></h1>
+        <p class="sub">Front desk, OPD, wards, OT, lab, radiology, pharmacy and accounts work on the same record. What the doctor orders reaches the patient's bill, and the day's collection is ready before you leave.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#demo">Book a free demo <svg class="ico"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#"><svg class="ico"><use href="#i-wa"/></svg>Chat on WhatsApp</a>
+        </div>
+        <p class="reassure">We show it on your own workflow, on a video call or at your hospital.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="ic"><svg class="ico"><use href="#i-lang"/></svg></div><div><b>Your team's language</b><span>Screens in English, <span class="dev" style="display:inline;color:inherit">हिंदी</span> and <span class="dev" style="display:inline;color:inherit">मराठी</span></span></div></div>
+        <div class="fact"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><div><b>You set who does what</b><span>Access per report and per action</span></div></div>
+        <div class="fact"><div class="ic"><svg class="ico"><use href="#i-mobile"/></svg></div><div><b>Works on phones</b><span>Installs on the home screen like an app</span></div></div>
+        <div class="fact"><div class="ic"><svg class="ico"><use href="#i-building"/></svg></div><div><b>One hospital or many</b><span>Each hospital on its own web address</span></div></div>
+      </div>
+    </div>
+
+    <div class="hero-shot">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><div class="url"><svg class="ico" style="width:13px;height:13px"><use href="#i-lock"/></svg>yourhospital.himstrio.com/dashboard</div></div>
+        <img src="img/dashboard.png" alt="Trio HIMS dashboard">
+      </div>
+      <div class="float-card" style="left:-40px; top:180px;">
+        <div class="dot" style="background:#dcfce7;color:#16a34a"><svg class="ico"><use href="#i-bill"/></svg></div>
+        <div><b>Every charge in one bill</b><span>OPD · lab · X-ray · ward · pharmacy</span></div>
+      </div>
+      <div class="float-card" style="left:-28px; top:330px;">
+        <div class="dot" style="background:#fff6ec;color:#d9720f"><svg class="ico"><use href="#i-id"/></svg></div>
+        <div><b>ABHA at registration</b><span>Create or verify in one step</span></div>
+      </div>
+      <div class="phone-frame"><img src="img/dashboard-mobile.png" alt="Trio HIMS on a phone"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODULE STRIP ================= -->
+<div class="strip">
+  <div class="wrap">
+    <span class="lbl">One app for</span>
+    <div class="chips">
+      <span class="chip">Registration</span><span class="chip">OPD</span><span class="chip">Doctor Workbench</span><span class="chip">IPD &amp; Beds</span><span class="chip">Operation Theatre</span><span class="chip">Dialysis</span><span class="chip">Pathology</span><span class="chip">Radiology</span><span class="chip">Pharmacy</span><span class="chip">Inventory</span><span class="chip">Billing</span><span class="chip">Cashless &amp; TPA</span><span class="chip">Reports</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JOURNEY ================= -->
+<section class="journey" id="journey">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">How it works</span>
+      <h2>A patient's day, department by department</h2>
+      <p class="lead">Each team works on its own screen. The patient's file, orders and charges follow them from the front desk to discharge.</p>
+    </div>
+
+    <div class="stage">
+      <div class="txt">
+        <div class="step-no"><span>1</span>Arrives</div>
+        <h3>Registration and OPD without the queue at the counter</h3>
+        <p>Register the patient with ABHA, give an OPD token and send them to the doctor. The front desk sees who is waiting, who is with the doctor and who has paid.</p>
+        <ul class="ticks">
+          <li>New patient, follow-up and free follow-up visits</li>
+          <li>Waiting, in consultation and completed at a glance</li>
+          <li>Print, bill, admit or view history from the same row</li>
+        </ul>
+        <div class="chips"><span class="chip">Registration</span><span class="chip">ABHA</span><span class="chip">Appointments</span><span class="chip">OPD</span></div>
+      </div>
+      <div class="shot">
+        <span class="tag">OPD Dashboard</span>
+        <div class="frame tall"><img src="img/opd-content.png" alt="OPD visits list"></div>
+      </div>
+    </div>
+
+    <div class="stage flip">
+      <div class="txt">
+        <div class="step-no"><span>2</span>Is examined</div>
+        <h3>The doctor's own workbench</h3>
+        <p>Each doctor sees today's patients in token order, opens the consultation, and writes the prescription. Lab and radiology get the doctor's order directly, and results are approved before they print.</p>
+        <ul class="ticks">
+          <li>Today's, completed and pending patients in tabs</li>
+          <li>Prescription prints in the patient's language</li>
+          <li>Old history and past visits in one window</li>
+        </ul>
+        <div class="chips"><span class="chip">Doctor Workbench</span><span class="chip">Prescriptions</span><span class="chip">Pathology</span><span class="chip">Radiology</span></div>
+      </div>
+      <div class="shot">
+        <span class="tag">Doctor Workbench</span>
+        <div class="frame tall"><img src="img/workbench-content.png" alt="Doctor workbench"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="txt">
+        <div class="step-no"><span>3</span>Is admitted</div>
+        <h3>Beds, wards and one running bill</h3>
+        <p>See every ward's free and occupied beds before you admit. Transfers, OT, dialysis and packages all add to the same running bill, so nothing is missed at discharge.</p>
+        <ul class="ticks">
+          <li>Live bed map across ICU, NICU, rooms and wards</li>
+          <li>Bed charges by ward, with transfers tracked</li>
+          <li>MLC, insurance and pending-discharge counts on top</li>
+        </ul>
+        <div class="chips"><span class="chip">IPD</span><span class="chip">Bed transfers</span><span class="chip">Operation theatre</span><span class="chip">Packages</span></div>
+      </div>
+      <div class="shot" style="margin-bottom:90px">
+        <span class="tag">IPD Dashboard</span>
+        <div class="frame tall"><img src="img/ipd-content.png" alt="IPD admissions"></div>
+        <div class="overlay"><img src="img/bedmap.png" alt="Hospital bed map"></div>
+      </div>
+    </div>
+
+    <div class="stage flip">
+      <div class="txt">
+        <div class="step-no"><span>4</span>Goes home</div>
+        <h3>Discharge and the final bill, settled</h3>
+        <p>Discharge summary and the final bill, paid in more than one mode if needed, with the insurer's share tracked until it is received.</p>
+        <ul class="ticks">
+          <li>Total, paid, refunded and pending in one view</li>
+          <li>Cash, cashless and corporate patients</li>
+          <li>Final bills locked once the patient is discharged</li>
+        </ul>
+        <div class="chips"><span class="chip">Discharge summary</span><span class="chip">Final bill</span><span class="chip">Cashless &amp; TPA</span><span class="chip">CL receipts</span></div>
+      </div>
+      <div class="shot">
+        <span class="tag">Billing Dashboard</span>
+        <div class="frame tall"><img src="img/billing-content.png" alt="Billing dashboard"></div>
+      </div>
+    </div>
+    <p class="caption" style="margin-top:60px">Real Trio HIMS screens, shown with sample patients and figures.</p>
+  </div>
+</section>
+
+<!-- ================= MODULES ================= -->
+<section class="modules" id="modules">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Modules</span>
+        <h2>Everything a hospital runs on</h2>
+        <p class="lead">Switch on the modules you need. Each one works on the same patient record.</p>
+      </div>
+      <a class="btn btn-outline" href="#demo">See them in a demo <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid4">
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-user-plus"/></svg></div><h4>Registration &amp; ABHA</h4><p>UHID, ABHA create or verify, patient history.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-cal"/></svg></div><h4>Appointments &amp; OPD</h4><p>Tokens, visit types, fees and follow-ups.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-steth"/></svg></div><h4>Doctor Workbench</h4><p>Consultation, prescriptions and order sets.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-bed"/></svg></div><h4>IPD &amp; Bed Management</h4><p>Admissions, bed map, transfers, nursing notes.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-scissors"/></svg></div><h4>Operation Theatre</h4><p>Surgery schedule, OT notes and charges.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-drop"/></svg></div><h4>Dialysis</h4><p>Sessions, machines and patient charts.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-flask"/></svg></div><h4>Pathology</h4><p>Samples, results, approval and printing.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-scan"/></svg></div><h4>Radiology</h4><p>Worklist, report templates, approvals.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-pill"/></svg></div><h4>Pharmacy</h4><p>Sales, returns, purchase orders, near expiry.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-box"/></svg></div><h4>Inventory</h4><p>Godowns, GRN, stock transfers, reorder.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-bill"/></svg></div><h4>Billing &amp; Packages</h4><p>OPD, IPD and package bills, split payments.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><h4>Cashless &amp; TPA</h4><p>Pre-authorisation, insurer share, CL receipts.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-folder"/></svg></div><h4>Medical Records</h4><p>Discharge summaries and document files.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-heart"/></svg></div><h4>Clinical Notes</h4><p>Progress notes, vitals and medication charts.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-chart"/></svg></div><h4>Reports</h4><p>Collection, outstanding, doctor share and more.</p></div>
+      <div class="mod"><div class="ic"><svg class="ico"><use href="#i-building"/></svg></div><h4>Management Dashboard</h4><p>The owner's view of the whole hospital.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OWNER / REPORTS ================= -->
+<section class="owner">
+  <div class="wrap owner-grid">
+    <div>
+      <span class="eyebrow">For owners and administrators</span>
+      <h2>What you can check before you leave for the day</h2>
+      <p class="lead">Collection by payment mode, beds by ward, and what patients and insurers still owe. Open it on your phone.</p>
+      <div class="kpis">
+        <div class="kpi"><b>Over 80 reports</b><span>Patient, OPD, IPD, lab, radiology, pharmacy and accounts</span></div>
+        <div class="kpi"><b>Daily collection</b><span>By mode, by counter, by service</span></div>
+        <div class="kpi"><b>Outstanding</b><span>Patient dues and insurer dues kept apart</span></div>
+        <div class="kpi"><b>Excel and PDF</b><span>Export any report for your accountant</span></div>
+      </div>
+    </div>
+    <div class="frame"><img src="img/reports-content.png" alt="Reports hub"></div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="why" id="abdm">
+  <div class="wrap">
+    <span class="eyebrow">Why Trio HIMS</span>
+    <h2>Built for how Indian hospitals run</h2>
+    <div class="grid2">
+      <div class="panel">
+        <div class="abdm-art"><img src="img/abdm-integrated.jpg" alt="ABDM integrated"></div>
+        <div><h3>ABDM M1, M2 and M3</h3><p>Create or verify ABHA at registration, link health records, and share them with the patient's consent.</p></div>
+      </div>
+      <div class="panel">
+        <div class="icon-art"><svg style="width:52px;height:52px"><use href="#i-shield"/></svg></div>
+        <div><h3>You decide who can do what</h3><p>Access is set per report and per action. A billing clerk can make bills but cannot change a final bill unless you allow it.</p>
+          <div class="perm"><div>Create bills <span class="sw"></span></div><div>Edit final bill <span class="sw off"></span></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="icon-art" style="background:#fff6ec;color:#d9720f"><svg style="width:52px;height:52px"><use href="#i-lang"/></svg></div>
+        <div><h3>Each team works in its own language</h3><p>Staff can switch the screens between English, Hindi and Marathi.</p>
+          <div class="lang"><span class="on">English</span><span class="dev">हिंदी</span><span class="dev">मराठी</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="icon-art" style="background:#ecfdf5;color:#16a34a"><svg style="width:52px;height:52px"><use href="#i-building"/></svg></div>
+        <div><h3>One hospital or many</h3><p>Each hospital runs on its own web address with its own users and masters. It works in the browser and installs on a phone like an app.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOBILE ================= -->
+<section class="mobile">
+  <div class="wrap mobile-grid">
+    <div class="phones">
+      <div class="phone-frame p1"><img src="img/dashboard-mobile.png" alt="Dashboard on a phone"></div>
+    </div>
+    <div>
+      <span class="eyebrow">On your phone</span>
+      <h2>The hospital in your pocket</h2>
+      <p class="lead">Trio HIMS runs in the browser on phones, tablets and computers. Add it to the home screen and it opens like an app — no separate download.</p>
+      <ul class="ticks">
+        <li>Today's patients, OPD queue and revenue at a glance</li>
+        <li>Doctors check their list between rounds</li>
+        <li>The same login and the same access rules as the desktop</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section class="steps">
+  <div class="wrap">
+    <span class="eyebrow">Getting started</span>
+    <h2>How we take your hospital live</h2>
+    <div class="row">
+      <div class="st"><div class="n">1</div><h4>Demo on your workflow</h4><p>We walk through your OPD, wards and billing the way your staff work today.</p></div>
+      <div class="st"><div class="n">2</div><h4>Set up your masters</h4><p>Departments, doctors, wards and beds, tariffs, tests and packages are entered and checked with you.</p></div>
+      <div class="st"><div class="n">3</div><h4>Train each team</h4><p>Front desk, nurses, doctors, lab, pharmacy and accounts are trained on their own screens.</p></div>
+      <div class="st"><div class="n">4</div><h4>Go live with support</h4><p>We stay on call while your first days of live billing run.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="faq" id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions owners ask us</h2>
+      <p class="lead">Not answered here? Call us or message us on WhatsApp.</p>
+      <div class="help">
+        <b>Talk to our team</b><span style="color:var(--muted);font-size:15px">Mon–Sat, 9:30 am to 7:00 pm IST</span>
+        <div class="row"><a class="btn btn-blue" href="#"><svg class="ico"><use href="#i-phone"/></svg>Call us</a><a class="btn btn-outline" href="#"><svg class="ico" style="color:#16a34a"><use href="#i-wa"/></svg>WhatsApp</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="qa"><h4>Does it work on a mobile phone?</h4><p>Yes. It runs in the browser on phones, tablets and computers, and you can install it on the home screen like an app.</p></div>
+      <div class="qa"><h4>Can my staff use it in Hindi or Marathi?</h4><p>Yes. The screens can be switched between English, Hindi and Marathi.</p></div>
+      <div class="qa"><h4>Is it integrated with ABDM?</h4><p>Yes, for M1, M2 and M3: ABHA creation and verification at registration, linking health records, and consent-based sharing.</p></div>
+      <div class="qa closed"><h4>We have more than one hospital. Will that work?</h4></div>
+      <div class="qa closed"><h4>Who controls what staff can see and change?</h4></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO ================= -->
+<section class="demo" id="demo" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="box">
+      <div class="l">
+        <span class="eyebrow" style="color:#fff">Book a demo</span>
+        <h2>See it running on your hospital's workflow</h2>
+        <p class="lead">Tell us where to reach you. We call back to fix a time that suits your team.</p>
+        <div class="contact">
+          <div><span class="ci"><svg class="ico"><use href="#i-phone"/></svg></span><span><small>Call</small>+91 8899 077 077</span></div>
+          <div><span class="ci"><svg class="ico"><use href="#i-mail"/></svg></span><span><small>Email</small>sales@landmarksol.com</span></div>
+          <div><span class="ci"><svg class="ico"><use href="#i-pin"/></svg></span><span><small>Office</small>Dhruta Complex, Office 104 &amp; 105, Narayan Peth, Pune 411030</span></div>
+        </div>
+      </div>
+      <form onsubmit="return false">
+        <h3>Request a call back</h3>
+        <div class="two">
+          <div class="field"><label>Your name</label><div>Full name</div></div>
+          <div class="field"><label>Mobile number</label><div>10-digit mobile</div></div>
+        </div>
+        <div class="field"><label>Hospital name</label><div>Hospital or clinic</div></div>
+        <div class="two">
+          <div class="field"><label>City</label><div>City</div></div>
+          <div class="field"><label>Number of beds</label><div>Select <span>▾</span></div></div>
+        </div>
+        <div class="field"><label>What would you like to see?</label><div class="area">OPD, billing, pharmacy…</div></div>
+        <a class="btn btn-primary" href="#">Request a call back <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <p class="note">We use your number only to call you about the demo.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <span class="logo"><img src="img/trio-hims-logo.png" alt="Trio HIMS"></span>
+      <p style="margin-top:18px;max-width:320px">Hospital management software for Indian hospitals, integrated with ABDM. Made in Pune by Landmark TechEdge Pvt. Ltd., since 2013.</p>
+    </div>
+    <div><h5>Product</h5><ul><li>How it works</li><li>Modules</li><li>ABDM</li><li>Reports</li></ul></div>
+    <div><h5>Company</h5><ul><li>About Landmark</li><li>Blog</li><li>Privacy policy</li><li>Terms</li></ul></div>
+    <div><h5>Contact</h5><ul><li>+91 8899 077 077</li><li>sales@landmarksol.com</li><li>Dhruta Complex, Narayan Peth, Pune 411030</li></ul></div>
+    <div class="bottom"><span>© 2026 Landmark TechEdge Pvt. Ltd. All rights reserved.</span><span>Screens shown with sample data.</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
